@@ -1,5 +1,7 @@
 # PúaLibre 🎸
 
+[![CI](https://github.com/Matthrve/pualibre/actions/workflows/ci.yml/badge.svg)](https://github.com/Matthrve/pualibre/actions/workflows/ci.yml)
+
 **Aprende guitarra eléctrica tocando, no solo mirando.** Una escuela de guitarra gratuita, en español y de código abierto, que corre en el navegador: lecciones explicadas con voz, un mástil interactivo y un micrófono que escucha tu guitarra real.
 
 ![Portada de PúaLibre con la guitarra 3D](docs/captura-inicio.png)
@@ -65,6 +67,20 @@ Para **agregar una lección**, añade un bloque `add('id', {...})` en `js/lesson
 ## Tecnologías
 
 HTML, CSS y JavaScript con módulos ES, sin frameworks ni compilación · Web Audio API · Web Speech API · Canvas 2D · Three.js r128 · Vitest, ESLint y Prettier.
+
+## Cómo contribuir
+
+1. Crea una rama a partir de `main`.
+2. Haz tus cambios y ejecuta `npm run format`, `npm run lint` y `npm test`.
+3. Abre un pull request: el CI repite esas tres comprobaciones.
+
+Las ideas de lecciones nuevas son bienvenidas como _issues_.
+
+## Seguridad y privacidad
+
+- El audio del micrófono se procesa en el navegador; no se graba ni se envía, y el micrófono se apaga al salir de la lección.
+- No hay cuentas ni servidor: el progreso se guarda solo en tu navegador.
+- La página declara una política de seguridad de contenido (CSP) y no carga scripts de terceros.
 
 ## Sobre el contenido
 
