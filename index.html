@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PúaLibre · Aprende guitarra eléctrica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+
+</head>
+<body>
+<nav class="nav" id="nav"><div class="in">
+  <a class="logo" href="#inicio"><svg width="28" height="30" viewBox="0 0 28 30" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ff3d2e"/></linearGradient></defs><path d="M14 29C6 22 1.5 15 1.5 9.5 1.5 4.5 7 1 14 1s12.5 3.5 12.5 8.5C26.5 15 22 22 14 29Z" fill="url(#lg)"/></svg>PúaLibre</a>
+  <div class="links"><a href="#inicio" data-nv="home">Inicio</a><a href="#ruta" data-nv="ruta">Ruta</a><a href="#leccion-riff" id="navPractice" data-nv="lesson">Practicar</a><a href="#racha" data-nv="racha">Tu racha</a><a href="#afinador" data-nv="afinador">Afinador</a></div>
+  <a class="cta" href="#ruta" id="navCta">Empieza gratis</a>
+</div></nav>
+
+<header class="hero" id="top" data-view="home">
+  <canvas id="g3d" aria-label="Guitarra eléctrica en 3D. Haz clic o arrastra sobre las cuerdas para tocarlas."></canvas>
+  <div class="chip3d" id="chip"><span class="pulse"></span>Arrastra sobre las cuerdas para rasguear</div>
+  <div class="in"><div class="copy">
+    <span class="eyebrow"><b>Gratis</b>Escuela de guitarra eléctrica en español</span>
+    <h1>Aprende guitarra eléctrica tocando, no solo mirando.</h1>
+    <p>Una ruta de cero a solos con lecciones interactivas que escuchan tu guitarra real, te corrigen al momento y te animan a practicar cada día.</p>
+    <div class="btns"><a class="cta" href="#ruta">Empieza tu ruta</a><a class="ghost" href="#leccion-riff" id="heroTry">Probar una lección</a></div>
+    <div class="proof"><ul>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="#ff8a3d" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>Sin pagos ni suscripciones</li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="#ff8a3d" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Escucha tus notas con el micrófono</li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="#ff8a3d" stroke-width="2"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-8.5Z"/></svg>Rachas y metas diarias</li>
+  </ul></div>
+  </div></div>
+</header>
+
+<section class="sec" id="ruta" data-view="home">
+  <div class="in head"><h2>¿Nuevo con la guitarra? <span>Empieza aquí</span></h2><p>Siete niveles y 22 lecciones: las partes de la guitarra, la postura, riffs, power chords, técnica, escalas y solos. Cada lección se explica con voz y se practica sobre un mástil interactivo.</p></div>
+  <div class="rail" id="rail"></div>
+  <div class="arrows"><button id="prev" aria-label="Anterior">←</button><button id="next" aria-label="Siguiente">→</button></div>
+</section>
+
+<section class="sec page lvpage" id="nivel" data-view="level" hidden>
+  <div class="in">
+    <nav class="crumbs light" aria-label="Ruta de navegación"><a href="#inicio">Inicio</a><span>›</span><a href="#ruta">Ruta</a><span>›</span><b id="lvCrumb"></b></nav>
+    <div class="lvban" id="lvBan">
+      <svg class="lvlines" preserveAspectRatio="none" aria-hidden="true" id="lvLines"></svg>
+      <span class="lvnum" id="lvNum"></span>
+      <div class="lvtxt"><small id="lvKicker"></small><h1 id="lvTitle"></h1><p id="lvSub"></p>
+        <div class="lvstats" id="lvStats"></div>
+        <div class="lvprog"><div class="bar"><i id="lvBar"></i></div><span id="lvProgTxt"></span></div>
+        <a class="cta" id="lvStart" href="#">Empezar</a></div>
+    </div>
+    <div class="lgrid" id="lvGrid"></div>
+    <div class="lvnav"><a class="sm2l" id="lvPrev" href="#"></a><a class="sm2l" id="lvNext" href="#"></a></div>
+  </div>
+</section>
+
+<section class="sec dark page" id="practicar" data-view="lesson" hidden>
+  <nav class="in crumbs" aria-label="Ruta de navegación"><a href="#inicio">Inicio</a><span>›</span><a href="#ruta">Ruta</a><span>›</span><a id="crLevel" href="#nivel-0"></a><span>›</span><b id="crLesson"></b></nav>
+  <div class="studio in">
+    <aside class="side">
+      <details class="navd" id="navD" open>
+        <summary><span>Lecciones</span><b id="navProg">0/0</b></summary>
+        <div class="navbar"><i id="navBar"></i></div>
+        <div id="lnav"></div>
+      </details>
+    </aside>
+    <div class="main" id="main">
+      <header class="lhead" id="lhead">
+        <div class="lmeta" id="lMeta"></div>
+        <h3 id="lTitle"></h3>
+        <p id="lGoal"></p>
+        <div class="lact">
+          <button class="cta sm2" id="speak">▶ Explicación con voz</button>
+          <button class="sm" id="hush">■ Detener voz</button>
+          <a class="sm" id="lAction" hidden></a>
+          <a class="sm" id="yt" target="_blank" rel="noopener">Video en YouTube ↗</a>
+        </div>
+      </header>
+      <div class="narr" id="narr" hidden aria-live="polite"><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="nt"><small id="nStep"></small><p id="nText"></p><div class="nbar"><i id="nProg"></i></div></div><button class="nstop" id="nStop">■ Detener voz</button></div>
+      <div class="learn" id="learn">
+        <div class="figbox" id="figbox" hidden></div>
+        <ol class="steps" id="steps"></ol>
+      </div>
+      <div class="app" id="app">
+        <div class="tool">
+          <div class="seg" role="group" aria-label="Modo"><button id="mMic" aria-pressed="true">Mi guitarra</button><button id="mVirt" aria-pressed="false">Guitarra de pantalla</button></div>
+          <div class="seg" role="group" aria-label="Ritmo"><button id="pWait" aria-pressed="true">A mi ritmo</button><button id="pTempo" aria-pressed="false">Con tempo</button></div>
+          <button class="sm ex" id="demo">▶ Escuchar ejemplo</button>
+          <button class="play ex" id="play" aria-label="Empezar"><svg viewBox="0 0 24 24" id="playIco"><path d="M7 4.5v15l13-7.5Z" fill="#fff"/></svg></button>
+        </div>
+        <div class="tool t2">
+          <label class="rng ex">Tempo <input type="range" id="bpm" min="40" max="140" step="5" value="70"><b id="bpmV">70 BPM</b></label>
+          <label class="rng">Volumen <input type="range" id="vol" min="0" max="10" step=".5" value="7"></label>
+          <div class="seg" role="group" aria-label="Sonido"><button id="chClean" aria-pressed="false">Limpio</button><button id="chCrunch" aria-pressed="true">Crunch</button></div>
+        </div>
+        <canvas id="strip" class="ex" aria-label="Pentagrama y tablatura de la lección"></canvas>
+        <div class="neck"><canvas id="neck" tabindex="0" aria-label="Mástil interactivo. Clic en una cuerda para tocarla; flechas para moverte."></canvas></div>
+        <div class="live">
+          <div class="nextc ex"><div class="nb" id="nxDot">0</div><div><small id="nxK">Primera nota</small><b id="nxTxt"></b><span id="nxName"></span></div></div>
+          <div class="fbw"><div class="lvl" id="pLvlW" hidden><span>Mic</span><div class="lvb"><i id="pLvl"></i></div></div><div id="fbk"></div><div id="heard"></div></div>
+          <div class="pg ex"><small>Progreso</small><b id="pgTxt">0 / 0</b><div class="lvb"><i id="pgBar"></i></div></div>
+        </div>
+        <div class="hint" id="hint"></div>
+      </div>
+      <div class="theory" id="theoryBox" hidden>
+        <div><b>¿Lo tienes claro?</b><span>Escucha la explicación, toca el mástil para explorar y márcala como completada.</span></div>
+        <button class="cta" id="doneBtn">✓ Marcar como completada</button>
+      </div>
+      <details class="how"><summary>Cómo se califica</summary><p>En «A mi ritmo» el ejercicio espera a que toques la nota correcta y cuenta cuántas aciertas a la primera. En «Con tempo» el micrófono revisa la nota y el momento en que la tocas. Necesitas 70% para superar la lección y sumar el día a tu racha. Si la barra «Mic» no se mueve al tocar, el navegador no está recibiendo tu micrófono.</p></details>
+      <div class="micmsg" id="micMsg" hidden></div>
+      <div class="lnext"><a id="prevL" href="#"></a><a id="nextL" href="#"></a></div>
+    </div>
+  </div>
+</section>
+<section class="sec soft page" id="constancia" data-view="racha" hidden>
+  <div class="in head"><h2>Un poco cada día</h2><p>Diez minutos diarios valen más que dos horas el domingo. Tu progreso se guarda en este navegador.</p></div>
+  <div class="in cards">
+    <div class="card"><div class="k">Racha actual</div><div style="display:flex;align-items:center;gap:10px"><svg class="flame" viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1c1.3 5 6.5 7.5 6.5 14a6.5 6.5 0 0 1-13 0c0-2.6 1.3-4.6 2.6-5.9 0 2.6 1.3 3.9 2.6 3.9 0-3.9-1.3-7.8 1.3-12Z" fill="#ff7a2e"/><path d="M12 13c.6 2.2 3 3.4 3 6a3 3 0 0 1-6 0c0-1.6 1-2.6 1.6-3.2.2 1 .7 1.5 1.4 1.5 0-1.5-.5-2.8 0-4.3Z" fill="#ffd24a"/></svg><div class="big" id="sStreak">0</div></div><div id="sStreakT" style="color:var(--mute)">días seguidos</div><div class="week" id="week"></div></div>
+    <div class="card"><div class="k">Experiencia</div><div class="big" id="sXp">0</div><div style="color:var(--mute)" id="sLvl">Nivel 1 · faltan 100 XP</div><div class="bar" style="margin-top:18px;height:10px"><i id="sBar" style="width:0"></i></div></div>
+    <div class="card"><div class="k">Meta de hoy</div><div class="ringw" style="margin-top:12px"><svg width="110" height="110" viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="46" fill="none" stroke="#eeeef2" stroke-width="12"/><circle id="gRing" cx="55" cy="55" r="46" fill="none" stroke="#ff4d2d" stroke-width="12" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289" transform="rotate(-90 55 55)" style="transition:stroke-dashoffset 1s"/></svg><div><div style="font:800 28px 'Inter Tight',sans-serif" id="gTxt">0 / 1</div><div style="color:var(--mute)" id="gSub">lecciones superadas hoy</div></div></div></div>
+  </div>
+</section>
+
+<section class="sec dark page" id="afinador" data-view="afinador" hidden>
+  <div class="in tuner">
+    <div class="head" style="margin-bottom:24px"><h2>Afinador</h2><p>Toca una cuerda al aire. Si la aguja se va a la izquierda, sube la tensión; si se va a la derecha, bájala.</p></div>
+    <svg class="gauge" viewBox="0 0 520 300" aria-hidden="true">
+      <defs><linearGradient id="ga" x1="0" x2="1"><stop offset="0" stop-color="#ff4d2d"/><stop offset=".42" stop-color="#ffd24a"/><stop offset=".5" stop-color="#4fd97f"/><stop offset=".58" stop-color="#ffd24a"/><stop offset="1" stop-color="#ff4d2d"/></linearGradient></defs>
+      <path d="M50 270A210 210 0 0 1 470 270" fill="none" stroke="url(#ga)" stroke-width="14" stroke-linecap="round" opacity=".9"/>
+      <g id="ticks"></g>
+      <g id="needle"><line x1="260" y1="270" x2="260" y2="80" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="260" cy="270" r="12" fill="#fff"/></g>
+    </svg>
+    <div class="tnote" id="tNote">–</div>
+    <div id="tInfo">Pulsa el botón para encender el micrófono</div>
+    <div class="lvl" aria-hidden="true"><span>Señal del micrófono</span><div class="lvb"><i id="tLvl"></i></div></div>
+    <div style="margin-top:20px"><button class="cta" id="tunerBtn">Encender afinador</button></div>
+  </div>
+</section>
+
+<footer><div class="in"><a class="logo" href="#top">PúaLibre</a><span>Proyecto libre y gratuito. Los ejercicios son originales; las canciones conocidas solo se enlazan a tutoriales externos.</span></div></footer>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mbox">
+    <button class="x" id="mClose" aria-label="Cerrar">×</button>
+    <div class="mtop">
+      <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#eeeef2" stroke-width="12"/><circle id="mRing" cx="60" cy="60" r="50" fill="none" stroke="#ff4d2d" stroke-width="12" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)"/><text x="60" y="68" text-anchor="middle" font-family="Inter Tight" font-weight="800" font-size="28" id="mPct" fill="#101014">0%</text></svg>
+      <div><span class="badge" id="mBadge"></span><h2 id="mTitle" style="font-size:28px;margin-top:10px"></h2></div>
+    </div>
+    <div class="kv"><span>Notas correctas</span><b id="rHits"></b><span id="rPerfL">Justo a tiempo</span><b id="rPerf"></b><span>XP ganada</span><b id="rXp"></b><span>Racha</span><b id="rStreak"></b></div>
+    <h3 style="font-size:19px" id="songsH">Ya puedes empezar con</h3>
+    <ul class="songs" id="songs"></ul>
+    <div class="btns"><button class="cta" id="again">Otra vez</button><button class="sm" id="mNext" style="color:var(--ink);border-color:var(--line)">Siguiente lección</button></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/lessons.js"></script>
+<script src="js/app.js"></script>
+<script src="js/guitar3d.js"></script>
+</body>
+</html>
