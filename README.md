@@ -19,26 +19,52 @@
 
 ## Cómo usarlo
 
-No necesita instalación ni servidor. Abre `index.html` con doble clic en Chrome, Edge o Brave y permite el micrófono cuando el navegador lo pida.
+**Para practicar:** abre la versión publicada, https://matthrve.github.io/pualibre/, en Chrome, Edge o Firefox, y permite el micrófono cuando el navegador lo pida. El audio se analiza en tu navegador: nunca se graba ni se envía.
 
-> El micrófono solo funciona si la página se abre desde un archivo local, `localhost` o una dirección `https` (por ejemplo, GitHub Pages).
+**Para desarrollar:** el código usa módulos de JavaScript, que los navegadores no cargan desde un archivo abierto con doble clic. Ábrelo con un servidor local:
+
+- En VS Code, instala la extensión **Live Server** y pulsa **Go Live**, o
+- en una terminal, dentro de la carpeta del proyecto: `npx serve`.
+
+Herramientas de desarrollo (requieren [Node.js](https://nodejs.org/)):
+
+```bash
+npm install          # instala ESLint, Prettier y Vitest
+npm test             # pruebas unitarias
+npm run lint         # revisa el código
+npm run format       # formatea el código
+```
 
 ## Estructura
 
 ```
-index.html          Página principal
-css/styles.css      Estilos
-js/lessons.js       Contenido: lecciones, niveles y figuras SVG
-js/app.js           Lógica: audio, micrófono, mástil, práctica, progreso
-js/guitar3d.js      Guitarra 3D de la portada
-docs/               Capturas para este README
+index.html            Página principal (incluye la política de seguridad de contenido)
+css/styles.css        Estilos
+js/main.js            Punto de entrada: arranca la app y el bucle de dibujo
+js/config.js          Umbrales de detección y calificación, constantes musicales
+js/lessons.js         Contenido: lecciones, niveles y figuras SVG
+js/catalog.js         Convierte las lecciones al formato que usa la práctica
+js/state.js           Estado compartido y progreso del alumno
+js/store.js           Guardado y validación del progreso, cálculo de la racha
+js/pitch.js           Detección de la nota (autocorrelación)
+js/audio.js           Sonido de guitarra, ampli virtual y micrófono
+js/neck.js            Mástil interactivo
+js/strip.js           Tablatura y pentagrama que avanzan
+js/practice.js        Ejercicios: modos «A mi ritmo» y «Con tempo», resultados
+js/lesson.js          Página de lección: voz, figuras y pasos
+js/pages.js           Ruta, páginas de nivel, racha y navegación
+js/tuner.js           Afinador
+js/guitar3d.js        Guitarra 3D de la portada
+vendor/three/         Three.js r128 (licencia MIT)
+tests/                Pruebas unitarias (Vitest)
+docs/                 Capturas para este README
 ```
 
-Para **agregar una lección**, añade un bloque `add('id', {...})` en `js/lessons.js` y su id a la lista de un nivel en `LEVELS`. Las notas se escriben como `[pulso, cuerda, traste]`.
+Para **agregar una lección**, añade un bloque `add('id', {...})` en `js/lessons.js` y su id a la lista de un nivel en `LEVELS`. Las notas se escriben como `[pulso, cuerda, traste]`. Las pruebas comprueban que cada lección tenga un formato válido.
 
 ## Tecnologías
 
-HTML, CSS y JavaScript sin frameworks · Web Audio API · Web Speech API · Canvas 2D · Three.js r128.
+HTML, CSS y JavaScript con módulos ES, sin frameworks ni compilación · Web Audio API · Web Speech API · Canvas 2D · Three.js r128 · Vitest, ESLint y Prettier.
 
 ## Sobre el contenido
 

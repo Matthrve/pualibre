@@ -1,9 +1,17 @@
-/* PúaLibre · guitarra eléctrica 3D (Three.js r128) */
-/* ---------- guitarra 3D ---------- */
-(function () {
-  const $ = (s) => document.querySelector(s),
-    { pluck, audio, COL } = window.PL || {};
-  if (!pluck) return;
+/* PúaLibre · guitarra eléctrica 3D de la portada (Three.js r128, cargado como script clásico) */
+import { audio, pluck } from './audio.js';
+import { COL } from './config.js';
+import { $ } from './dom.js';
+
+let strike3d = null;
+
+/** Hace vibrar una cuerda de la guitarra 3D (se llama cuando suena una nota). */
+export function vibrateString(s) {
+  if (strike3d) strike3d(s);
+}
+
+/** Crea la escena 3D. Si no hay WebGL o Three.js, la portada sigue sin la guitarra. */
+export function initGuitar3D() {
   const T = window.THREE,
     canvas = $('#g3d');
   if (!T) return;
@@ -305,7 +313,7 @@
     const h = ray.intersectObjects(hits)[0];
     return h ? h.object.userData.s : null;
   };
-  window.__g3pluck = (s) => {
+  strike3d = (s) => {
     if (strings[s]) strings[s].amp = 1;
   };
   const strike = (s) => {
@@ -381,4 +389,4 @@
     R.render(scene, camera);
   }
   loop();
-})();
+}

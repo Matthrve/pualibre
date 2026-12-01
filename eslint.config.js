@@ -8,7 +8,7 @@ export default [
     files: ['js/**/*.js'],
     languageOptions: {
       ecmaVersion: 2022,
-      sourceType: 'script',
+      sourceType: 'module',
       globals: { ...globals.browser, THREE: 'readonly' },
     },
     rules: {

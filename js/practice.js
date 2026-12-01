@@ -1,0 +1,455 @@
+import {
+  ac,
+  audio,
+  bursts,
+  events,
+  getMic,
+  gtr,
+  hear,
+  master,
+  mic,
+  pluck,
+  setChan,
+  setCrunch,
+  setVol,
+  setVolume,
+  tick,
+  voice,
+} from './audio.js';
+import { LESSONS, ORDER } from './catalog.js';
+import { BASE, COL, STRING_NAMES as SN, noteName as nname } from './config.js';
+import { $, $$ } from './dom.js';
+import { stopNarr } from './lesson.js';
+import { G, focusFrets, setCamTarget } from './neck.js';
+import { go, renderNav, renderRail, renderStats } from './pages.js';
+import { S, addDay, save, st, streak, today } from './state.js';
+import { setTuner, tunerOn } from './tuner.js';
+
+/* ---------- práctica ---------- */
+export const COUNT = 4;
+export let mode = 'mic',
+  pace = 'wait';
+export const beat = () => ((ac.currentTime - S.run.start) * S.run.bpm) / 60 - COUNT;
+export function fb(t, c) {
+  const e = $('#fbk');
+  e.textContent = t;
+  e.className = c || '';
+}
+export const ICOPLAY = '<path d="M7 4.5v15l13-7.5Z" fill="#fff"/>',
+  ICOSTOP = '<rect x="6" y="6" width="12" height="12" rx="2" fill="#fff"/>';
+export let starting = false;
+export async function start(m) {
+  if (starting) return;
+  starting = true;
+  try {
+    stopPractice();
+    stopNarr();
+    if (tunerOn) await setTuner(false, true);
+    audio();
+    if (!S.lesson.notes.length) return;
+    if (m === 'mic') {
+      const ok = await getMic();
+      if (!ok) {
+        fb('Sin micrófono: usa la guitarra de pantalla', 'miss');
+        setMode('virt');
+        return;
+      }
+    }
+    S.lesson.notes.forEach((n) => {
+      n.res = null;
+      n.hits = 0;
+    });
+    if (m !== 'demo' && pace === 'wait') {
+      S.run = {
+        mode: m,
+        wait: true,
+        idx: 0,
+        vb: S.lesson.notes[0].b - 1.5,
+        armed: true,
+        peak: 0,
+        lastM: -1,
+        okc: 0,
+        badc: 0,
+        badCounted: false,
+        wrongs: 0,
+        firstTry: true,
+        t0: performance.now(),
+        gb: ac.createGain(),
+        tb: ac.createGain(),
+      };
+      ui();
+      $('#pLvlW').hidden = m !== 'mic';
+      $('#heard').textContent = '';
+      fb(`Toca: ${where(S.lesson.notes[0])}`, '');
+      return;
+    }
+    const bpm = +$('#bpm').value,
+      spb = 60 / bpm,
+      t0 = ac.currentTime + 0.2,
+      last = S.lesson.notes[S.lesson.notes.length - 1].b;
+    const gb = ac.createGain(),
+      tb = ac.createGain();
+    gb.connect(gtr);
+    tb.connect(master);
+    S.run = { mode: m, bpm, start: t0, end: last + 1.6, gb, tb };
+    for (let i = 0; i <= COUNT + last; i++) tick(t0 + i * spb, i % 4 === 0, tb);
+    if (m === 'demo')
+      S.lesson.notes.forEach((n) => {
+        const tt = t0 + (n.b + COUNT) * spb;
+        pluck(n.s, n.f, tt, gb, n.bend);
+        if (n.shape) n.shape.forEach(([s2, f2]) => pluck(s2, f2, tt, gb));
+      });
+    ui();
+    fb(
+      m === 'demo'
+        ? 'Escucha y mira el mástil'
+        : m === 'mic'
+          ? 'Toca cuando el círculo se cierre'
+          : 'Haz clic en la nota cuando el círculo se cierre',
+      ''
+    );
+    $('#heard').textContent = '';
+  } finally {
+    starting = false;
+  }
+}
+export const where = (n) =>
+  (n.shape ? n.lab + ' · ' : '') +
+  `${SN[n.s]}, ${n.f ? 'traste ' + n.f : 'al aire'}` +
+  (n.bend ? ' con bend de un tono' : '');
+export const matchM = (n, m) =>
+  m === n.m || (n.shape && n.shape.some(([s2, f2]) => BASE[s2] + f2 === m));
+export function ui() {
+  const r = S.run && S.run.mode,
+    practice = r && r !== 'demo';
+  $('#playIco').innerHTML = practice ? ICOSTOP : ICOPLAY;
+  $('#play').setAttribute('aria-label', practice ? 'Detener' : 'Empezar');
+  $('#demo').textContent = r === 'demo' ? '■ Detener ejemplo' : '▶ Escuchar ejemplo';
+  $('#bpm').disabled = !!r;
+  $$('[data-nav]').forEach((b) => (b.disabled = !!practice));
+  $('#mMic').disabled =
+    $('#mVirt').disabled =
+    $('#pWait').disabled =
+    $('#pTempo').disabled =
+      !!practice;
+}
+export function stopPractice() {
+  if (!S.run) return;
+  const now = ac.currentTime;
+  [S.run.gb, S.run.tb].forEach((g) => {
+    g.gain.setTargetAtTime(0, now, 0.015);
+    setTimeout(() => {
+      try {
+        g.disconnect();
+      } catch {
+        // Ya estaba desconectado.
+      }
+    }, 200);
+  });
+  for (let i = events.length - 1; i >= 0; i--) if (events[i].t > now) events.splice(i, 1);
+  for (const s in voice) delete voice[s];
+  S.run = null;
+  S.heard = -1;
+  $('#pLvlW').hidden = true;
+  ui();
+}
+export function judge(n, db, lat) {
+  if (lat) db -= (0.07 * S.run.bpm) / 60;
+  const s = (Math.abs(db) * 60) / S.run.bpm;
+  n.res = s < 0.12 ? 'perfect' : 'ok';
+  bursts.push({ x: G.px(n.f), y: G.sy(n.s), c: COL[n.s], t: performance.now() / 1000 });
+  fb(
+    n.res === 'perfect' ? '¡Perfecto!' : db < 0 ? 'Bien, un poco antes' : 'Bien, un poco tarde',
+    n.res
+  );
+}
+export function judgeIn(m, fromMic) {
+  const b = beat(),
+    wb = (0.3 * S.run.bpm) / 60;
+  const n = S.lesson.notes
+    .filter((n) => !n.res && Math.abs(n.b - b) <= wb)
+    .sort((a, c) => Math.abs(a.b - b) - Math.abs(c.b - b))[0];
+  if (!n) {
+    if (!fromMic) fb('Todavía no: espera el círculo', 'ok');
+    return;
+  }
+  const d = m - n.m,
+    okp = fromMic
+      ? Math.abs(d) < 0.6 || Math.abs(d - 12) < 0.6 || (n.oct && Math.abs(d + 12) < 0.6)
+      : matchM(n, m);
+  if (okp) {
+    if (!fromMic || ++n.hits >= 2) judge(n, b - n.b, fromMic);
+  } else if (!fromMic)
+    fb(`Esa es ${nname(m)}: busca ${SN[n.s]}, ${n.f ? 'traste ' + n.f : 'al aire'}`, 'miss');
+}
+export function advance() {
+  const n = S.lesson.notes[S.run.idx];
+  n.res = S.run.firstTry ? 'perfect' : 'ok';
+  bursts.push({ x: G.px(n.f), y: G.sy(n.s), c: COL[n.s], t: performance.now() / 1000 });
+  S.run.idx++;
+  S.run.armed = false;
+  S.run.peak = mic ? mic.rms : 0;
+  S.run.lastM = n.m;
+  S.run.okc = 0;
+  S.run.badc = 0;
+  S.run.badCounted = false;
+  S.run.firstTry = true;
+  if (S.run.idx >= S.lesson.notes.length) {
+    finish();
+    return;
+  }
+  const nx = S.lesson.notes[S.run.idx];
+  fb(`${n.res === 'perfect' ? '¡Bien!' : '¡Eso es!'} Ahora: ${where(nx)}`, 'perfect');
+}
+export function wrong(m) {
+  const n = S.lesson.notes[S.run.idx];
+  if (!S.run.badCounted) {
+    S.run.wrongs++;
+    S.run.firstTry = false;
+    S.run.badCounted = true;
+  }
+  fb(`Eso fue ${nname(m)}. Busca ${nname(n.m)}: ${where(n)}`, 'miss');
+}
+export function stepWait() {
+  const n = S.lesson.notes[S.run.idx];
+  if (S.run.mode === 'mic' && S.fc % 2 === 0) {
+    S.heard = hear();
+    $('#pLvl').style.width = Math.min(100, mic.rms * 900) + '%';
+    if (S.heard > 0) {
+      const d = S.heard - n.m,
+        ok = Math.abs(d) < 0.6 || Math.abs(d - 12) < 0.6 || (n.oct && Math.abs(d + 12) < 0.6);
+      if (!S.run.armed) {
+        if (mic.rms < S.run.peak * 0.45 || Math.abs(S.heard - S.run.lastM) > 0.6)
+          S.run.armed = true;
+        S.run.peak = Math.max(S.run.peak, mic.rms);
+      }
+      $('#heard').textContent = `Escucho: ${nname(Math.round(S.heard))} · Toca: ${where(n)}`;
+      if (S.run.armed && ok) {
+        S.run.badc = 0;
+        if (++S.run.okc >= 3) advance();
+      } else {
+        S.run.okc = 0;
+        if (S.run.armed && !ok && Math.abs(S.heard - S.run.lastM) > 0.6 && ++S.run.badc >= 8) {
+          wrong(Math.round(S.heard));
+          S.run.badc = -30;
+        }
+      }
+    } else {
+      S.run.okc = 0;
+      if (mic.rms < 0.004) {
+        S.run.armed = true;
+        S.run.badCounted = false;
+      }
+      $('#heard').textContent = `Escuchando… Toca: ${where(n)}`;
+    }
+  }
+  if (!S.run) return null;
+  const cur = S.lesson.notes[Math.min(S.run.idx, S.lesson.notes.length - 1)];
+  S.run.vb += (cur.b - S.run.vb) * 0.12;
+  setCamTarget(focusFrets(S.lesson.notes.slice(S.run.idx, S.run.idx + 3).map((q) => q.f)));
+  return S.run.vb;
+}
+export function stepRun() {
+  if (S.run.wait) return stepWait();
+  const b = beat();
+  if (S.run.mode === 'mic' && S.fc % 2 === 0) {
+    S.heard = hear();
+    const nx = S.lesson.notes.find((n) => !n.res);
+    $('#heard').textContent =
+      (S.heard > 0 ? `Escucho: ${nname(Math.round(S.heard))}` : 'Escuchando…') +
+      (nx && b > -1 ? ` · Toca: ${SN[nx.s]}, ${nx.f ? 'traste ' + nx.f : 'al aire'}` : '');
+    if (S.heard > 0) judgeIn(S.heard, true);
+  }
+  if (S.run.mode !== 'demo') {
+    const wb = (0.3 * S.run.bpm) / 60;
+    for (const n of S.lesson.notes)
+      if (!n.res && b > n.b + wb) {
+        n.res = 'miss';
+        bursts.push({ x: G.px(n.f), y: G.sy(n.s), miss: 1, t: performance.now() / 1000 });
+        fb('Se te pasó esa nota', 'miss');
+      }
+  }
+  const up = S.lesson.notes.filter((n) => n.b >= b - 0.5 && n.b <= b + 2.5).map((n) => n.f);
+  if (up.length) setCamTarget(focusFrets(up));
+  if (b > S.run.end) finish();
+  return b;
+}
+export function finish() {
+  const m = S.run.mode,
+    wasWait = !!S.run.wait,
+    secs = Math.round((performance.now() - (S.run.t0 || 0)) / 1000);
+  stopPractice();
+  if (m === 'demo') {
+    fb('Así suena. ¡Ahora tú!', '');
+    return;
+  }
+  const ns = S.lesson.notes,
+    hits = ns.filter((n) => n.res === 'perfect' || n.res === 'ok').length,
+    perf = ns.filter((n) => n.res === 'perfect').length,
+    acc = Math.round(((wasWait ? perf : hits) / ns.length) * 100),
+    pass = acc >= 70;
+  const xp = hits * 5 + (pass ? 25 : 0);
+  st.xp += xp;
+  let nd = false;
+  if (pass) {
+    st.done[S.lesson.id] = true;
+    st.today[today()] = (st.today[today()] || 0) + 1;
+    nd = addDay();
+  }
+  save();
+  renderRail();
+  renderStats();
+  $('#again').hidden = false;
+  $('#mPct').textContent = acc + '%';
+  $('#mRing').style.strokeDashoffset = 314;
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => ($('#mRing').style.strokeDashoffset = 314 * (1 - acc / 100)))
+  );
+  $('#mRing').setAttribute('stroke', pass ? '#1aa657' : '#ff4d2d');
+  $('#mBadge').textContent = pass ? 'Lección superada' : 'Casi lo tienes';
+  $('#mBadge').className = 'badge' + (pass ? '' : ' no');
+  $('#mTitle').textContent =
+    acc >= 90
+      ? `¡Dominado! Prueba a ${Math.min(140, +$('#bpm').value + 10)} BPM`
+      : pass
+        ? 'Bien tocado. Mañana, un poco más rápido'
+        : 'Necesitas 70%. Baja el tempo y repite';
+  $('#rHits').textContent = hits + ' de ' + ns.length;
+  $('#rPerf').textContent = wasWait ? `${perf} a la primera · ${secs}s` : perf;
+  $('#rXp').textContent = '+' + xp;
+  const s = streak();
+  $('#rStreak').textContent = nd
+    ? `${s} ${s === 1 ? 'día' : 'días'} · ¡hoy suma!`
+    : pass
+      ? 'hoy ya sumaste'
+      : 'sin cambios';
+  if (m === 'virt')
+    $('#mTitle').textContent += '. Repítela con tu guitarra para que cuente de verdad';
+  if (wasWait && pass) $('#mTitle').textContent = '¡Completado! Ahora prueba en modo Con tempo';
+  $('#songsH').hidden = !S.lesson.songs.length;
+  $('#songs').innerHTML = S.lesson.songs
+    .map(
+      ([t, a, dsc, q]) =>
+        `<li><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${q}"><b>${t} ↗</b><small>${a} · ${dsc}</small></a></li>`
+    )
+    .join('');
+  $('#rPerfL').textContent = wasWait ? 'Precisión' : 'Justo a tiempo';
+  setNextBtn();
+  renderNav();
+  openModal();
+}
+export function setNextBtn() {
+  const i = ORDER.indexOf(S.lesson.id),
+    nx = ORDER[i + 1];
+  $('#mNext').hidden = !nx;
+  if (nx) $('#mNext').textContent = 'Siguiente: ' + LESSONS[nx].title;
+}
+export function completeTheory() {
+  if (!st.done[S.lesson.id]) {
+    st.done[S.lesson.id] = true;
+    st.xp += 20;
+    st.today[today()] = (st.today[today()] || 0) + 1;
+  }
+  const nd = addDay();
+  save();
+  renderRail();
+  renderStats();
+  renderNav();
+  $('#mPct').textContent = '100%';
+  $('#mRing').setAttribute('stroke', '#1aa657');
+  $('#mRing').style.strokeDashoffset = 314;
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => ($('#mRing').style.strokeDashoffset = 0))
+  );
+  $('#mBadge').textContent = 'Lección completada';
+  $('#mBadge').className = 'badge';
+  $('#mTitle').textContent = S.lesson.title;
+  $('#rHits').textContent = S.lesson.steps.length + ' pasos';
+  $('#rPerfL').textContent = 'Tipo';
+  $('#rPerf').textContent = 'Teoría';
+  $('#rXp').textContent = '+20';
+  const s = streak();
+  $('#rStreak').textContent = nd
+    ? `${s} ${s === 1 ? 'día' : 'días'} · ¡hoy suma!`
+    : 'hoy ya sumaste';
+  $('#songsH').hidden = true;
+  $('#songs').innerHTML = '';
+  $('#again').hidden = true;
+  setNextBtn();
+  openModal();
+}
+export function openModal() {
+  $('#modal').hidden = false;
+  ($('#again').hidden ? $('#mNext') : $('#again')).focus();
+}
+export function closeModal() {
+  $('#modal').hidden = true;
+}
+$('#mClose').addEventListener('click', closeModal);
+$('#modal').addEventListener('click', (e) => {
+  if (e.target.id === 'modal') closeModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('#modal').hidden) closeModal();
+});
+$('#again').addEventListener('click', () => {
+  closeModal();
+  start(mode);
+});
+$('#mNext').addEventListener('click', () => {
+  closeModal();
+  const nx = ORDER[ORDER.indexOf(S.lesson.id) + 1];
+  if (nx) go('leccion-' + nx);
+});
+$('#doneBtn').addEventListener('click', () => {
+  stopNarr();
+  completeTheory();
+});
+export function setMode(m) {
+  mode = m;
+  $('#mMic').setAttribute('aria-pressed', m === 'mic');
+  $('#mVirt').setAttribute('aria-pressed', m === 'virt');
+}
+export function setPace(p) {
+  pace = p;
+  $('#pWait').setAttribute('aria-pressed', p === 'wait');
+  $('#pTempo').setAttribute('aria-pressed', p === 'tempo');
+}
+$('#pWait').addEventListener('click', () => setPace('wait'));
+$('#pTempo').addEventListener('click', () => setPace('tempo'));
+$('#mMic').addEventListener('click', () => {
+  setMode('mic');
+  getMic();
+});
+$('#mVirt').addEventListener('click', () => setMode('virt'));
+$('#play').addEventListener('click', () => {
+  if (S.run && S.run.mode !== 'demo') {
+    stopPractice();
+    fb('Detenido. Pulsa el botón naranja para volver a empezar', '');
+  } else start(mode);
+});
+$('#demo').addEventListener('click', () => {
+  if (S.run && S.run.mode === 'demo') {
+    stopPractice();
+    fb('Ejemplo detenido', '');
+  } else start('demo');
+});
+$('#bpm').addEventListener('input', (e) => ($('#bpmV').textContent = e.target.value + ' BPM'));
+$('#vol').addEventListener('input', (e) => {
+  setVolume(+e.target.value);
+  setVol();
+});
+export function setCh(c) {
+  setCrunch(c);
+  $('#chCrunch').setAttribute('aria-pressed', c);
+  $('#chClean').setAttribute('aria-pressed', !c);
+  setChan();
+  audio();
+  [
+    [6, 0],
+    [5, 2],
+    [4, 2],
+  ].forEach(([s, f], i) => pluck(s, f, ac.currentTime + i * 0.025));
+}
+$('#chCrunch').addEventListener('click', () => setCh(true));
+$('#chClean').addEventListener('click', () => setCh(false));
