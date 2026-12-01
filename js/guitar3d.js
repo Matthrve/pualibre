@@ -10,8 +10,8 @@
   let R;
   try {
     R = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  } catch (e) {
-    return;
+  } catch {
+    return; // Sin WebGL: la portada se queda sin guitarra 3D.
   }
   R.setPixelRatio(Math.min(2, devicePixelRatio || 1));
   R.outputEncoding = T.sRGBEncoding;

@@ -53,11 +53,15 @@
   try {
     const r = localStorage.getItem(KEY);
     if (r) st = Object.assign(st, JSON.parse(r));
-  } catch (e) {}
+  } catch (err) {
+    console.warn('PúaLibre: no se pudo leer el progreso guardado', err);
+  }
   const save = () => {
     try {
       localStorage.setItem(KEY, JSON.stringify(st));
-    } catch (e) {}
+    } catch (err) {
+      console.warn('PúaLibre: no se pudo guardar el progreso', err);
+    }
   };
   const dk = (d) =>
     d.getFullYear() +
@@ -418,7 +422,9 @@
       v.g.gain.setTargetAtTime(0, t, 0.012);
       try {
         v.src.stop(t + 0.08);
-      } catch (e) {}
+      } catch {
+        // La nota anterior ya había terminado: no hay nada que detener.
+      }
     }
     const src = ac.createBufferSource(),
       g = ac.createGain();
@@ -466,7 +472,7 @@
       mic = { stream, an, buf: new Float32Array(2048), rms: 0 };
       $('#micMsg').hidden = true;
       return mic;
-    } catch (e) {
+    } catch {
       const t =
         window.self !== window.top
           ? 'Esta vista previa no deja usar el micrófono. Descarga el archivo y ábrelo con doble clic en Chrome o Edge: ahí la app escucha tu guitarra. Mientras, practica con la guitarra de pantalla.'
@@ -1287,7 +1293,9 @@
       setTimeout(() => {
         try {
           g.disconnect();
-        } catch (e) {}
+        } catch {
+          // Ya estaba desconectado.
+        }
       }, 200);
     });
     for (let i = events.length - 1; i >= 0; i--) if (events[i].t > now) events.splice(i, 1);
@@ -1679,7 +1687,9 @@
     }
     try {
       speechSynthesis.cancel();
-    } catch (e) {}
+    } catch {
+      // El navegador no tiene síntesis de voz.
+    }
     $('#narr').hidden = true;
     showStep(-1);
   }
