@@ -15,3 +15,4 @@ dist/
 # Variables de entorno: nunca se suben
 .env
 .env.*
+node_modules/
