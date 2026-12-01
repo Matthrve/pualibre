@@ -17,7 +17,7 @@ import {
   voice,
 } from './audio.js';
 import { LESSONS, ORDER } from './catalog.js';
-import { BASE, COL, STRING_NAMES as SN, noteName as nname } from './config.js';
+import { BASE, COL, CONFIG, STRING_NAMES as SN, noteName as nname } from './config.js';
 import { $, $$ } from './dom.js';
 import { stopNarr } from './lesson.js';
 import { G, focusFrets, setCamTarget } from './neck.js';
@@ -26,9 +26,20 @@ import { S, addDay, save, st, streak, today } from './state.js';
 import { setTuner, tunerOn } from './tuner.js';
 
 /* ---------- práctica ---------- */
-export const COUNT = 4;
+/** Atajo a los ajustes de la práctica. */
+const P = CONFIG.practice;
+export const COUNT = P.countIn;
 export let mode = 'mic',
   pace = 'wait';
+/**
+ * ¿La nota escuchada coincide con la esperada? d = diferencia en semitonos.
+ * Se acepta la octava de arriba (el micrófono a veces oye el armónico) y, en los
+ * acordes, también la de abajo.
+ */
+export const isSameNote = (d, octaveBelow) => {
+  const tol = P.toleranceSemitones;
+  return Math.abs(d) < tol || Math.abs(d - 12) < tol || (octaveBelow && Math.abs(d + 12) < tol);
+};
 export const beat = () => ((ac.currentTime - S.run.start) * S.run.bpm) / 60 - COUNT;
 export function fb(t, c) {
   const e = $('#fbk');
@@ -154,9 +165,9 @@ export function stopPractice() {
   ui();
 }
 export function judge(n, db, lat) {
-  if (lat) db -= (0.07 * S.run.bpm) / 60;
+  if (lat) db -= (P.micLatencySeconds * S.run.bpm) / 60;
   const s = (Math.abs(db) * 60) / S.run.bpm;
-  n.res = s < 0.12 ? 'perfect' : 'ok';
+  n.res = s < P.perfectSeconds ? 'perfect' : 'ok';
   bursts.push({ x: G.px(n.f), y: G.sy(n.s), c: COL[n.s], t: performance.now() / 1000 });
   fb(
     n.res === 'perfect' ? '¡Perfecto!' : db < 0 ? 'Bien, un poco antes' : 'Bien, un poco tarde',
@@ -165,7 +176,7 @@ export function judge(n, db, lat) {
 }
 export function judgeIn(m, fromMic) {
   const b = beat(),
-    wb = (0.3 * S.run.bpm) / 60;
+    wb = (P.hitWindowBeats * S.run.bpm) / 60;
   const n = S.lesson.notes
     .filter((n) => !n.res && Math.abs(n.b - b) <= wb)
     .sort((a, c) => Math.abs(a.b - b) - Math.abs(c.b - b))[0];
@@ -174,11 +185,9 @@ export function judgeIn(m, fromMic) {
     return;
   }
   const d = m - n.m,
-    okp = fromMic
-      ? Math.abs(d) < 0.6 || Math.abs(d - 12) < 0.6 || (n.oct && Math.abs(d + 12) < 0.6)
-      : matchM(n, m);
+    okp = fromMic ? isSameNote(d, n.oct) : matchM(n, m);
   if (okp) {
-    if (!fromMic || ++n.hits >= 2) judge(n, b - n.b, fromMic);
+    if (!fromMic || ++n.hits >= P.stableFramesTempo) judge(n, b - n.b, fromMic);
   } else if (!fromMic)
     fb(`Esa es ${nname(m)}: busca ${SN[n.s]}, ${n.f ? 'traste ' + n.f : 'al aire'}`, 'miss');
 }
@@ -214,29 +223,37 @@ export function stepWait() {
   const n = S.lesson.notes[S.run.idx];
   if (S.run.mode === 'mic' && S.fc % 2 === 0) {
     S.heard = hear();
-    $('#pLvl').style.width = Math.min(100, mic.rms * 900) + '%';
+    $('#pLvl').style.width = Math.min(100, mic.rms * CONFIG.meterScale) + '%';
     if (S.heard > 0) {
       const d = S.heard - n.m,
-        ok = Math.abs(d) < 0.6 || Math.abs(d - 12) < 0.6 || (n.oct && Math.abs(d + 12) < 0.6);
+        ok = isSameNote(d, n.oct);
       if (!S.run.armed) {
-        if (mic.rms < S.run.peak * 0.45 || Math.abs(S.heard - S.run.lastM) > 0.6)
+        if (
+          mic.rms < S.run.peak * P.reattackRatio ||
+          Math.abs(S.heard - S.run.lastM) > P.toleranceSemitones
+        )
           S.run.armed = true;
         S.run.peak = Math.max(S.run.peak, mic.rms);
       }
       $('#heard').textContent = `Escucho: ${nname(Math.round(S.heard))} · Toca: ${where(n)}`;
       if (S.run.armed && ok) {
         S.run.badc = 0;
-        if (++S.run.okc >= 3) advance();
+        if (++S.run.okc >= P.stableFramesWait) advance();
       } else {
         S.run.okc = 0;
-        if (S.run.armed && !ok && Math.abs(S.heard - S.run.lastM) > 0.6 && ++S.run.badc >= 8) {
+        if (
+          S.run.armed &&
+          !ok &&
+          Math.abs(S.heard - S.run.lastM) > P.toleranceSemitones &&
+          ++S.run.badc >= P.wrongFrames
+        ) {
           wrong(Math.round(S.heard));
-          S.run.badc = -30;
+          S.run.badc = -P.wrongCooldown;
         }
       }
     } else {
       S.run.okc = 0;
-      if (mic.rms < 0.004) {
+      if (mic.rms < P.silenceRms) {
         S.run.armed = true;
         S.run.badCounted = false;
       }
@@ -261,7 +278,7 @@ export function stepRun() {
     if (S.heard > 0) judgeIn(S.heard, true);
   }
   if (S.run.mode !== 'demo') {
-    const wb = (0.3 * S.run.bpm) / 60;
+    const wb = (P.hitWindowBeats * S.run.bpm) / 60;
     for (const n of S.lesson.notes)
       if (!n.res && b > n.b + wb) {
         n.res = 'miss';
@@ -287,8 +304,8 @@ export function finish() {
     hits = ns.filter((n) => n.res === 'perfect' || n.res === 'ok').length,
     perf = ns.filter((n) => n.res === 'perfect').length,
     acc = Math.round(((wasWait ? perf : hits) / ns.length) * 100),
-    pass = acc >= 70;
-  const xp = hits * 5 + (pass ? 25 : 0);
+    pass = acc >= P.passPercent;
+  const xp = hits * CONFIG.xp.perNote + (pass ? CONFIG.xp.passBonus : 0);
   st.xp += xp;
   let nd = false;
   if (pass) {
@@ -347,7 +364,7 @@ export function setNextBtn() {
 export function completeTheory() {
   if (!st.done[S.lesson.id]) {
     st.done[S.lesson.id] = true;
-    st.xp += 20;
+    st.xp += CONFIG.xp.theory;
     st.today[today()] = (st.today[today()] || 0) + 1;
   }
   const nd = addDay();

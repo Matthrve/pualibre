@@ -1,5 +1,5 @@
 import { getMic, hear, mic, releaseMic } from './audio.js';
-import { noteName as nname } from './config.js';
+import { CONFIG, noteName as nname } from './config.js';
 import { $ } from './dom.js';
 import { view } from './pages.js';
 import { stopPractice } from './practice.js';
@@ -50,7 +50,7 @@ export const OPEN = {
 };
 export function stepTuner() {
   const h = hear();
-  $('#tLvl').style.width = Math.min(100, mic.rms * 900) + '%';
+  $('#tLvl').style.width = Math.min(100, mic.rms * CONFIG.meterScale) + '%';
   if (h < 0) {
     $('#tInfo').textContent =
       mic.rms > 0.005
