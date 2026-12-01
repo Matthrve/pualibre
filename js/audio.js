@@ -176,8 +176,10 @@ export function pluck(s, f, t, out, bend) {
   g.connect(out || gtr);
   src.start(t);
   voice[s] = { src, g };
-  events.push({ t, s, f });
-  events.sort((a, c) => a.t - c.t);
+  // Inserción ordenada por tiempo: evita reordenar toda la cola en cada nota.
+  let i = events.length;
+  while (i > 0 && events[i - 1].t > t) i--;
+  events.splice(i, 0, { t, s, f });
 }
 export function tick(t, acc, out) {
   const src = ac.createBufferSource(),
