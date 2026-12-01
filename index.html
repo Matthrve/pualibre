@@ -250,10 +250,12 @@
           <details class="how">
             <summary>Cómo se califica</summary>
             <p>
-              En «A mi ritmo» el ejercicio espera a que toques la nota correcta y cuenta cuántas
-              aciertas a la primera. En «Con tempo» el micrófono revisa la nota y el momento en que
-              la tocas. Necesitas 70% para superar la lección y sumar el día a tu racha. Si la barra
-              «Mic» no se mueve al tocar, el navegador no está recibiendo tu micrófono.
+              El audio del micrófono se analiza en tu navegador: nunca se graba ni se envía a ningún
+              servidor, y el micrófono se apaga al salir de la lección. En «A mi ritmo» el ejercicio
+              espera a que toques la nota correcta y cuenta cuántas aciertas a la primera. En «Con
+              tempo» el micrófono revisa la nota y el momento en que la tocas. Necesitas 70% para
+              superar la lección y sumar el día a tu racha. Si la barra «Mic» no se mueve al tocar,
+              el navegador no está recibiendo tu micrófono.
             </p>
           </details>
           <div class="micmsg" id="micMsg" hidden></div>
@@ -377,6 +379,7 @@
         </svg>
         <div class="tnote" id="tNote">–</div>
         <div id="tInfo">Pulsa el botón para encender el micrófono</div>
+        <p class="privacy">El audio se analiza en tu navegador: nunca se graba ni se envía.</p>
         <div class="lvl" aria-hidden="true">
           <span>Señal del micrófono</span>
           <div class="lvb"><i id="tLvl"></i></div>

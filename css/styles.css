@@ -1982,3 +1982,8 @@ footer .in {
     flex-basis: 100%;
   }
 }
+.privacy {
+  color: #8d8d9a;
+  font-size: 13px;
+  margin: 10px 0 0;
+}

@@ -468,20 +468,29 @@
       });
       const an = ac.createAnalyser();
       an.fftSize = 2048;
-      ac.createMediaStreamSource(stream).connect(an);
-      mic = { stream, an, buf: new Float32Array(2048), rms: 0 };
+      const source = ac.createMediaStreamSource(stream);
+      source.connect(an);
+      mic = { stream, source, an, buf: new Float32Array(2048), rms: 0 };
       $('#micMsg').hidden = true;
       return mic;
     } catch {
       const t =
         window.self !== window.top
-          ? 'Esta vista previa no deja usar el micrófono. Descarga el archivo y ábrelo con doble clic en Chrome o Edge: ahí la app escucha tu guitarra. Mientras, practica con la guitarra de pantalla.'
+          ? 'Esta vista previa no deja usar el micrófono. Abre la versión publicada en https://matthrve.github.io/pualibre/ con Chrome, Edge o Firefox: ahí la app escucha tu guitarra. Mientras, practica con la guitarra de pantalla.'
           : 'No pude acceder al micrófono. Revisa el permiso del navegador (el candado junto a la dirección) y vuelve a intentarlo.';
       $('#micMsg').hidden = false;
       $('#micMsg').textContent = t;
       $('#tInfo').textContent = t;
       return null;
     }
+  }
+  /** Apaga el micrófono: detiene sus pistas para que el navegador quite el indicador de grabación. */
+  function releaseMic() {
+    if (!mic) return;
+    mic.stream.getTracks().forEach((track) => track.stop());
+    mic.source.disconnect();
+    mic = null;
+    heard = -1;
   }
   function detect(buf, sr) {
     const n = buf.length;
@@ -1850,6 +1859,7 @@
     $('#tunerBtn').textContent = on ? 'Apagar afinador' : 'Encender afinador';
     if (on) $('#tInfo').textContent = 'Micrófono encendido. Toca una cuerda al aire…';
     if (!on) {
+      if (view !== 'lesson') releaseMic();
       $('#needle').style.transform = 'rotate(0deg)';
       $('#tNote').textContent = '–';
       $('#tLvl').style.width = '0';
@@ -1920,6 +1930,7 @@
       stopNarr();
     }
     if (v !== 'afinador' && tunerOn) setTuner(false, true);
+    if (v !== 'lesson' && !(v === 'afinador' && tunerOn)) releaseMic();
     $$('[data-view]').forEach((el) => {
       const on = el.dataset.view === v;
       el.hidden = !on;
