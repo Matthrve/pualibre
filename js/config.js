@@ -16,6 +16,17 @@ export const CONFIG = Object.freeze({
     minFreq: 70,
     maxFreq: 1000,
   }),
+  /** Detección de golpes (rasgueos): busca subidas bruscas de volumen. */
+  onset: Object.freeze({
+    /** El volumen debe multiplicarse por esto respecto al mínimo reciente. */
+    ratio: 1.4,
+    /** Volumen mínimo para que cuente como golpe. */
+    minRms: 0.01,
+    /** Tiempo mínimo entre dos golpes, en segundos. */
+    refractorySeconds: 0.12,
+    /** Cuántas lecturas anteriores se miran para comparar. */
+    lookback: 3,
+  }),
   practice: Object.freeze({
     /** Pulsos de cuenta atrás antes de empezar en «Con tempo». */
     countIn: 4,
