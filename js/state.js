@@ -15,4 +15,4 @@ export const nextUndone = () => ORDER.find((id) => !st.done[id]) || ORDER[0];
  * lesson: lección abierta · run: ejercicio en curso (o null) · teach: lo que la voz resalta
  * heard: nota MIDI que escucha el micrófono (-1 = ninguna) · fc: contador de fotogramas
  */
-export const S = { lesson: LESSONS.riff, run: null, teach: null, heard: -1, fc: 0 };
+export const S = { lesson: LESSONS.riff, run: null, teach: null, heard: -1, fc: 0, jamOn: false };

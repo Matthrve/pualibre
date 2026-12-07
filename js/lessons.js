@@ -1138,6 +1138,7 @@ add('notas', {
 add('penta', {
   title: 'Pentatónica de La menor, posición 1',
   kind: 'ejercicio',
+  jam: true,
   dur: '7 min',
   bpm: 80,
   goal: 'Dominar la escala más usada en solos de rock y blues.',
@@ -1301,6 +1302,7 @@ const r = (b, s, f, lab) => [b, s, f, { lab, oct: true }];
 add('blues', {
   title: 'Blues de 12 compases',
   kind: 'ejercicio',
+  jam: true,
   dur: '8 min',
   fig: 'blues',
   bpm: 90,
@@ -1366,6 +1368,7 @@ add('blues', {
 add('licks', {
   title: 'Tus primeros licks de solo',
   kind: 'ejercicio',
+  jam: true,
   dur: '7 min',
   bpm: 70,
   goal: 'Tocar una frase de solo completa con bend y vibrato.',
@@ -1413,6 +1416,7 @@ add('licks', {
 add('frases', {
   title: 'Pregunta y respuesta',
   kind: 'ejercicio',
+  jam: true,
   dur: '7 min',
   bpm: 70,
   goal: 'Construir frases que suenen musicales al improvisar.',

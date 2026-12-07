@@ -20,6 +20,7 @@ import { LESSONS, ORDER } from './catalog.js';
 import { BASE, COL, CONFIG, STRING_NAMES as SN, noteName as nname } from './config.js';
 import { createOnsetDetector } from './onset.js';
 import { $, $$ } from './dom.js';
+import { jam, startJam, stopJam } from './jam.js';
 import { stopNarr } from './lesson.js';
 import { G, focusFrets, setCamTarget } from './neck.js';
 import { go, renderNav, renderRail, renderStats } from './pages.js';
@@ -61,6 +62,7 @@ export async function start(m) {
   try {
     stopPractice();
     stopNarr();
+    stopJam();
     if (tunerOn) await setTuner(false, true);
     audio();
     if (!S.lesson.notes.length) return;
@@ -491,6 +493,16 @@ $('#demo').addEventListener('click', () => {
     stopPractice();
     fb('Ejemplo detenido', '');
   } else start('demo');
+});
+$('#jamBtn').addEventListener('click', () => {
+  if (jam) {
+    stopJam();
+    return;
+  }
+  stopPractice();
+  stopNarr();
+  startJam(S.lesson.bpm ? +$('#bpm').value : 84, mode === 'mic');
+  $('#pLvlW').hidden = mode !== 'mic';
 });
 $('#bpm').addEventListener('input', (e) => ($('#bpmV').textContent = e.target.value + ' BPM'));
 $('#vol').addEventListener('input', (e) => {

@@ -3,6 +3,7 @@ import { FIGS, LEGEND, LESSONS, LEVELS, ORDER } from './catalog.js';
 import { COL, noteName as nname } from './config.js';
 import { $, $$ } from './dom.js';
 import { G, focusFrets, setCamTarget } from './neck.js';
+import { stopJam } from './jam.js';
 import { renderNav } from './pages.js';
 import { fb, stopPractice, where } from './practice.js';
 import { S, st } from './state.js';
@@ -108,6 +109,7 @@ $('#hush').addEventListener('click', stopNarr);
 export function selectLesson(id, auto) {
   stopPractice();
   stopNarr();
+  stopJam();
   S.teach = null;
   S.lesson = LESSONS[id];
   const lv = LEVELS[S.lesson.level],
@@ -118,6 +120,7 @@ export function selectLesson(id, auto) {
   $('#lGoal').textContent = S.lesson.goal;
   $('#yt').href = 'https://www.youtube.com/results?search_query=' + S.lesson.yt;
   $('#lAction').hidden = !S.lesson.action;
+  $('#jamBtn').hidden = !S.lesson.jam;
   if (S.lesson.action) {
     $('#lAction').textContent = S.lesson.action.label;
     $('#lAction').href = S.lesson.action.href;

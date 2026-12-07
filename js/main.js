@@ -2,6 +2,7 @@ import { ac, events, press, vib } from './audio.js';
 import { LESSONS } from './catalog.js';
 import { $ } from './dom.js';
 import { initGuitar3D, vibrateString } from './guitar3d.js';
+import { jam, stepJam } from './jam.js';
 import { updateLive } from './lesson.js';
 import { G, build, drawNeck, mouse, setCamTarget, updateCamera } from './neck.js';
 import { renderRail, renderStats, route } from './pages.js';
@@ -22,6 +23,7 @@ export function frame() {
   }
   let b = null;
   if (S.run) b = stepRun();
+  else if (jam) stepJam();
   else if (tunerOn && S.fc % 2 === 0) stepTuner();
   if (!S.run && mouse.in && mouse.type === 'mouse' && !(S.teach && S.teach.p) && G.W) {
     const r = Math.max(0, Math.min(1, (mouse.x - G.W * 0.12) / (G.W * 0.76)));

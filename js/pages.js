@@ -1,4 +1,5 @@
 import { releaseMic } from './audio.js';
+import { stopJam } from './jam.js';
 import { FIGS, LESSONS, LEVELS, ORDER } from './catalog.js';
 import { COL } from './config.js';
 import { $, $$ } from './dom.js';
@@ -217,6 +218,7 @@ export function route() {
   if (v !== 'lesson') {
     stopPractice();
     stopNarr();
+    stopJam();
   }
   if (v !== 'afinador' && tunerOn) setTuner(false, true);
   if (v !== 'lesson' && !(v === 'afinador' && tunerOn)) releaseMic();

@@ -2,6 +2,7 @@ import { audio, bursts, mic, pluck, press, vib } from './audio.js';
 import { BASE, COL, FRETS as FR, STRING_NAMES as SN, noteName as nname } from './config.js';
 import { $ } from './dom.js';
 import { advance, judgeIn, matchM, wrong } from './practice.js';
+import { inScale } from './scale.js';
 import { S } from './state.js';
 
 /* ---------- mástil 2D ---------- */
@@ -309,7 +310,24 @@ export function drawNeck(now, b) {
       cx.globalAlpha = 1;
     }
   }
-  if (!S.run) {
+  if (S.jamOn) {
+    // Mapa de la escala de blues de La entre los trastes 4 y 9; la tónica, más marcada.
+    for (let s = 1; s <= 6; s++)
+      for (let f = 4; f <= 9; f++) {
+        const m = BASE[s] + f;
+        if (!inScale(m, 9)) continue;
+        const root = (m - 9) % 12 === 0,
+          blue = (m - 9) % 12 === 6;
+        dot(
+          G.px(f),
+          G.sy(s),
+          root ? 12 : 10,
+          blue ? '#7b61ff' : COL[s],
+          nname(m).replace(/\d+$/, ''),
+          root ? 1 : 0.85
+        );
+      }
+  } else if (!S.run) {
     const seen = {};
     S.lesson.notes.forEach((n) => {
       [[n.s, n.f, n.shape ? n.f : n.lab]]
