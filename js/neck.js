@@ -410,6 +410,14 @@ export function drawNeck(now, b) {
       cx.globalAlpha = 1;
     } else ring(q.x, q.y, 14 + k * 30, q.c, 1 - k, 4);
   }
+  if (kbd.on && document.activeElement === cv) {
+    const x = G.px(kbd.f),
+      y = G.sy(kbd.s);
+    cx.setLineDash([4, 3]);
+    ring(x, y, 17, '#fff', 1, 2.5);
+    cx.setLineDash([]);
+    if (!hover) dot(x, y, 11, COL[kbd.s], kbd.f, 0.95);
+  }
   if (hover && !touched) {
     const x = G.px(hover.f),
       y = G.sy(hover.s),
@@ -490,14 +498,54 @@ cv.addEventListener('pointerup', (e) => {
   }
   dragging = null;
 });
+/* Teclado: flechas eligen cuerda y traste, Espacio o Intro tocan, AvPág/RePág desplazan la vista. */
+export const kbd = { s: 6, f: 0, on: false };
+const live = $('#neckLive');
+function announce() {
+  const m = BASE[kbd.s] + kbd.f;
+  if (live)
+    live.textContent = `${SN[kbd.s]}, ${kbd.f ? 'traste ' + kbd.f : 'al aire'}: ${nname(m)}`;
+}
+function followCursor() {
+  const x = G.px(kbd.f);
+  if (x < camT + 60 || x > camT + G.W - 60) setCamTarget(clampCam(x - G.W / 2));
+}
+cv.addEventListener('focus', () => {
+  kbd.on = true;
+  announce();
+});
+cv.addEventListener('blur', () => {
+  kbd.on = false;
+});
 cv.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowRight') {
-    setCamTarget(clampCam(camT + 120));
-    e.preventDefault();
-  }
-  if (e.key === 'ArrowLeft') {
-    setCamTarget(clampCam(camT - 120));
-    e.preventDefault();
+  const k = e.key;
+  let moved = true;
+  if (k === 'ArrowRight') kbd.f = Math.min(FR, kbd.f + 1);
+  else if (k === 'ArrowLeft') kbd.f = Math.max(0, kbd.f - 1);
+  else if (k === 'ArrowUp') kbd.s = Math.max(1, kbd.s - 1);
+  else if (k === 'ArrowDown') kbd.s = Math.min(6, kbd.s + 1);
+  else if (k === 'Home') kbd.f = 0;
+  else if (k === 'End') kbd.f = FR;
+  else if (k === 'PageDown') {
+    setCamTarget(clampCam(camT + G.W * 0.6));
+    moved = false;
+  } else if (k === 'PageUp') {
+    setCamTarget(clampCam(camT - G.W * 0.6));
+    moved = false;
+  } else if (k === ' ' || k === 'Enter') {
+    audio();
+    play(kbd.s, kbd.f);
+    moved = false;
+  } else if (/^[1-6]$/.test(k)) {
+    audio();
+    play(+k, kbd.f);
+    kbd.s = +k;
+  } else return;
+  e.preventDefault();
+  kbd.on = true;
+  if (moved) {
+    followCursor();
+    announce();
   }
 });
 export function play(s, f) {
@@ -512,5 +560,5 @@ export function play(s, f) {
   }
 }
 $('#hint').textContent = matchMedia('(hover:hover)').matches
-  ? 'Mueve el ratón para recorrer el mástil · clic para tocar · arrastra en vertical para rasguear'
+  ? 'Ratón: recorre y haz clic para tocar, arrastra en vertical para rasguear · Teclado: flechas para elegir, Espacio para tocar, 1–6 toca esa cuerda'
   : 'Desliza a los lados para recorrer el mástil · toca una cuerda para oírla';

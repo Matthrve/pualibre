@@ -212,8 +212,12 @@
               <canvas
                 id="neck"
                 tabindex="0"
-                aria-label="Mástil interactivo. Clic en una cuerda para tocarla; flechas para moverte."
+                role="application"
+                aria-roledescription="mástil"
+                aria-label="Mástil interactivo. Flechas izquierda y derecha cambian de traste, arriba y abajo de cuerda; Espacio toca la nota; las teclas 1 a 6 tocan esa cuerda."
+                aria-describedby="neckLive"
               ></canvas>
+              <p class="sr-only" id="neckLive" aria-live="polite"></p>
             </div>
             <div class="live">
               <div class="nextc ex">
