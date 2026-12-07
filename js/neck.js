@@ -312,12 +312,14 @@ export function drawNeck(now, b) {
   if (!S.run) {
     const seen = {};
     S.lesson.notes.forEach((n) => {
-      [[n.s, n.f, n.shape ? n.f : n.lab]].concat(n.shape || []).forEach(([s, f, l]) => {
-        const k = s + ':' + f;
-        if (seen[k]) return;
-        seen[k] = 1;
-        dot(G.px(f), G.sy(s), 11, COL[s], l == null ? f : l, 0.3);
-      });
+      [[n.s, n.f, n.shape ? n.f : n.lab]]
+        .concat(n.shape || [], n.hold || [])
+        .forEach(([s, f, l]) => {
+          const k = s + ':' + f;
+          if (seen[k]) return;
+          seen[k] = 1;
+          dot(G.px(f), G.sy(s), 11, COL[s], l == null ? f : l, 0.3);
+        });
     });
   }
   if (S.teach && S.teach.p)
@@ -342,6 +344,8 @@ export function drawNeck(now, b) {
       const x = G.px(n.f),
         y = G.sy(n.s);
       const a = k === S.run.idx ? 1 : k === S.run.idx + 1 ? 0.45 : 0.22;
+      if (n.hold && k === S.run.idx)
+        n.hold.forEach(([s2, f2]) => dot(G.px(f2), G.sy(s2), 9, COL[s2], f2, 0.5));
       if (n.shape)
         n.shape.forEach(([s2, f2]) =>
           dot(G.px(f2), G.sy(s2), k === S.run.idx ? 12 : 10, COL[s2], f2, a)
@@ -362,6 +366,7 @@ export function drawNeck(now, b) {
         y = G.sy(n.s),
         a = Math.max(0.15, 1 - dt / 3.2);
       if (dt > 0) ring(x, y, 12 + dt * 26, COL[n.s], a, 3);
+      if (n.hold) n.hold.forEach(([s2, f2]) => dot(G.px(f2), G.sy(s2), 8, COL[s2], f2, a * 0.45));
       if (n.shape) n.shape.forEach(([s2, f2]) => dot(G.px(f2), G.sy(s2), 11, COL[s2], f2, a));
       dot(x, y, 12, COL[n.s], n.shape ? n.f : n.lab, a);
     }
@@ -553,7 +558,11 @@ export function play(s, f) {
   if (S.run && S.run.mode === 'virt') {
     if (S.run.wait) {
       const n = S.lesson.notes[S.run.idx],
-        m = BASE[s] + f;
+        m = BASE[s] + f,
+        now = performance.now() / 1000;
+      // Un rasgueo arrastrado toca varias cuerdas: solo cuenta la primera.
+      if (now - (S.run.lastHit || 0) < 0.18) return;
+      if (n.strum) S.run.lastHit = now;
       if (matchM(n, m)) advance();
       else wrong(m);
     } else judgeIn(BASE[s] + f, false);

@@ -18,6 +18,7 @@ import {
 } from './audio.js';
 import { LESSONS, ORDER } from './catalog.js';
 import { BASE, COL, CONFIG, STRING_NAMES as SN, noteName as nname } from './config.js';
+import { createOnsetDetector } from './onset.js';
 import { $, $$ } from './dom.js';
 import { stopNarr } from './lesson.js';
 import { G, focusFrets, setCamTarget } from './neck.js';
@@ -36,6 +37,11 @@ export let mode = 'mic',
  * Se acepta la octava de arriba (el micrófono a veces oye el armónico) y, en los
  * acordes, también la de abajo.
  */
+/** Detector de rasgueos; se reinicia en cada intento. */
+const onsets = createOnsetDetector();
+const STRUM_NAME = { d: 'hacia abajo ↓', u: 'hacia arriba ↑' };
+/** Margen tras un acierto en la guitarra de pantalla para que un rasgueo arrastrado cuente una vez. */
+const VIRT_STRUM_GAP = 0.18;
 export const isSameNote = (d, octaveBelow) => {
   const tol = P.toleranceSemitones;
   return Math.abs(d) < tol || Math.abs(d - 12) < tol || (octaveBelow && Math.abs(d + 12) < tol);
@@ -70,6 +76,7 @@ export async function start(m) {
       n.res = null;
       n.hits = 0;
     });
+    onsets.reset();
     if (m !== 'demo' && pace === 'wait') {
       S.run = {
         mode: m,
@@ -107,6 +114,10 @@ export async function start(m) {
     if (m === 'demo')
       S.lesson.notes.forEach((n) => {
         const tt = t0 + (n.b + COUNT) * spb;
+        if (n.strum) {
+          strumChord(n, tt, gb);
+          return;
+        }
         pluck(n.s, n.f, tt, gb, n.bend);
         if (n.shape) n.shape.forEach(([s2, f2]) => pluck(s2, f2, tt, gb));
       });
@@ -124,12 +135,20 @@ export async function start(m) {
     starting = false;
   }
 }
+/** Toca un acorde rasgueado: abajo va de la cuerda grave a la aguda; arriba, al revés y más suave. */
+export function strumChord(n, t, bus) {
+  const all = [[n.s, n.f], ...n.shape].sort((a, b) => b[0] - a[0]);
+  const list = n.strum === 'u' ? all.reverse().slice(0, 4) : all;
+  list.forEach(([s, f], i) => pluck(s, f, t + i * 0.012, bus));
+}
 export const where = (n) =>
-  (n.shape ? n.lab + ' · ' : '') +
-  `${SN[n.s]}, ${n.f ? 'traste ' + n.f : 'al aire'}` +
-  (n.bend ? ' con bend de un tono' : '');
+  n.strum
+    ? `Rasguea ${n.chord} ${STRUM_NAME[n.strum]}`
+    : (n.chord ? n.chord + ' · ' : n.shape ? n.lab + ' · ' : '') +
+      `${SN[n.s]}, ${n.f ? 'traste ' + n.f : 'al aire'}` +
+      (n.bend ? ' con bend de un tono' : '');
 export const matchM = (n, m) =>
-  m === n.m || (n.shape && n.shape.some(([s2, f2]) => BASE[s2] + f2 === m));
+  !!n.strum || m === n.m || (n.shape && n.shape.some(([s2, f2]) => BASE[s2] + f2 === m));
 export function ui() {
   const r = S.run && S.run.mode,
     practice = r && r !== 'demo';
@@ -178,10 +197,17 @@ export function judgeIn(m, fromMic) {
   const b = beat(),
     wb = (P.hitWindowBeats * S.run.bpm) / 60;
   const n = S.lesson.notes
-    .filter((n) => !n.res && Math.abs(n.b - b) <= wb)
+    .filter((n) => !n.res && Math.abs(n.b - b) <= wb && !(fromMic && n.strum))
     .sort((a, c) => Math.abs(a.b - b) - Math.abs(c.b - b))[0];
+  const since = performance.now() / 1000 - (S.run.lastHit || 0);
   if (!n) {
-    if (!fromMic) fb('Todavía no: espera el círculo', 'ok');
+    if (!fromMic && since > VIRT_STRUM_GAP) fb('Todavía no: espera el círculo', 'ok');
+    return;
+  }
+  if (n.strum && !fromMic) {
+    if (since < VIRT_STRUM_GAP) return;
+    S.run.lastHit = performance.now() / 1000;
+    judge(n, b - n.b, false);
     return;
   }
   const d = m - n.m,
@@ -219,9 +245,22 @@ export function wrong(m) {
   }
   fb(`Eso fue ${nname(m)}. Busca ${nname(n.m)}: ${where(n)}`, 'miss');
 }
+/** Un golpe del micrófono en «Con tempo»: califica el rasgueo pendiente más cercano. */
+function strumHit(b) {
+  const wb = (P.hitWindowBeats * S.run.bpm) / 60;
+  const n = S.lesson.notes
+    .filter((q) => q.strum && !q.res && Math.abs(q.b - b) <= wb + 0.1)
+    .sort((a, c) => Math.abs(a.b - b) - Math.abs(c.b - b))[0];
+  if (n) judge(n, b - n.b, true);
+}
 export function stepWait() {
   const n = S.lesson.notes[S.run.idx];
-  if (S.run.mode === 'mic' && S.fc % 2 === 0) {
+  if (n.strum && S.run.mode === 'mic' && S.fc % 2 === 0) {
+    hear();
+    $('#pLvl').style.width = Math.min(100, mic.rms * CONFIG.meterScale) + '%';
+    $('#heard').textContent = `Escuchando golpes… ${where(n)}`;
+    if (onsets.feed(mic.rms, ac.currentTime)) advance();
+  } else if (S.run.mode === 'mic' && S.fc % 2 === 0) {
     S.heard = hear();
     $('#pLvl').style.width = Math.min(100, mic.rms * CONFIG.meterScale) + '%';
     if (S.heard > 0) {
@@ -271,6 +310,8 @@ export function stepRun() {
   const b = beat();
   if (S.run.mode === 'mic' && S.fc % 2 === 0) {
     S.heard = hear();
+    if (S.lesson.notes.some((n) => n.strum) && onsets.feed(mic.rms, ac.currentTime))
+      strumHit(beat());
     const nx = S.lesson.notes.find((n) => !n.res);
     $('#heard').textContent =
       (S.heard > 0 ? `Escucho: ${nname(Math.round(S.heard))}` : 'Escuchando…') +

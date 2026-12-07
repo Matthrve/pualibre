@@ -209,7 +209,7 @@ export function route() {
   if ((m = h.match(/^nivel-(\d)$/)) && LEVELS[+m[1]]) {
     v = 'level';
     arg = +m[1];
-  } else if ((m = h.match(/^leccion-([a-z]+)$/)) && LESSONS[m[1]]) {
+  } else if ((m = h.match(/^leccion-([a-z-]+)$/)) && LESSONS[m[1]]) {
     v = 'lesson';
     arg = m[1];
   } else if (h === 'racha') v = 'racha';

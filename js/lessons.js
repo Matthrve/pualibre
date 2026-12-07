@@ -378,7 +378,428 @@ add('riff', {
   ],
 });
 
-/* ---------- Nivel 2 · Acordes de rock ---------- */
+/* ---------- Nivel 2 · Acordes abiertos ---------- */
+/** Posiciones [cuerda, traste] de cada acorde (de grave a agudo) y dedo de cada cuerda pisada. */
+const CHORDS = {
+  Em: {
+    pos: [
+      [6, 0],
+      [5, 2],
+      [4, 2],
+      [3, 0],
+      [2, 0],
+      [1, 0],
+    ],
+    fing: { 5: 2, 4: 3 },
+  },
+  Am: {
+    pos: [
+      [5, 0],
+      [4, 2],
+      [3, 2],
+      [2, 1],
+      [1, 0],
+    ],
+    fing: { 4: 2, 3: 3, 2: 1 },
+  },
+  C: {
+    pos: [
+      [5, 3],
+      [4, 2],
+      [3, 0],
+      [2, 1],
+      [1, 0],
+    ],
+    fing: { 5: 3, 4: 2, 2: 1 },
+  },
+  G: {
+    pos: [
+      [6, 3],
+      [5, 2],
+      [4, 0],
+      [3, 0],
+      [2, 0],
+      [1, 3],
+    ],
+    fing: { 6: 2, 5: 1, 1: 3 },
+  },
+  D: {
+    pos: [
+      [4, 0],
+      [3, 2],
+      [2, 3],
+      [1, 2],
+    ],
+    fing: { 3: 1, 1: 2, 2: 3 },
+  },
+};
+const NAME = { Em: 'Mi menor', Am: 'La menor', C: 'Do mayor', G: 'Sol mayor', D: 'Re mayor' };
+/** Arpegio: una nota por pulso, con el resto del acorde pisado a la vista. */
+const arp = (b0, ch, strings, step = 1) =>
+  strings.map((s, k) => {
+    const f = CHORDS[ch].pos.find(([q]) => q === s)[1];
+    const hold = CHORDS[ch].pos.filter(([q, g]) => q !== s && g > 0);
+    return [b0 + k * step, s, f, { hold, chord: ch }];
+  });
+/** Rasgueo: d = hacia abajo, u = hacia arriba. La nota de referencia es la más grave. */
+const strum = (b, ch, dir) => {
+  const [root, ...rest] = CHORDS[ch].pos;
+  return [
+    b,
+    root[0],
+    root[1],
+    { shape: rest, chord: ch, strum: dir, lab: ch + (dir === 'u' ? '↑' : '↓') },
+  ];
+};
+/** Repite un patrón de rasgueo [pulso, dirección] sobre varios acordes, un compás cada uno. */
+const pattern = (chords, pat) =>
+  chords.flatMap((ch, bar) => pat.map(([b, d]) => strum(bar * 4 + b, ch, d)));
+
+add('em-am', {
+  title: 'Mi menor y La menor',
+  kind: 'ejercicio',
+  dur: '7 min',
+  fig: 'chordsA',
+  bpm: 60,
+  goal: 'Armar tus dos primeros acordes abiertos y hacer sonar cada cuerda limpia.',
+  yt: 'acordes+mi+menor+la+menor+guitarra+principiantes',
+  notes: [
+    ...arp(0, 'Em', [6, 4, 3, 2]),
+    ...arp(4, 'Em', [6, 4, 3, 2]),
+    ...arp(8, 'Am', [5, 4, 3, 2]),
+    ...arp(12, 'Am', [5, 4, 3, 2]),
+  ],
+  steps: [
+    [
+      'Un acorde son varias notas que suenan a la vez. Los acordes abiertos mezclan cuerdas pisadas con cuerdas al aire.',
+      {},
+    ],
+    [
+      'Así se lee un diagrama de acorde: las líneas verticales son las cuerdas, con la sexta a la izquierda, y las horizontales son los trastes.',
+      { fig: [1] },
+    ],
+    [
+      'Mi menor es el más fácil: dedo dos en el traste dos de la quinta cuerda y dedo tres en el traste dos de la cuarta. Las seis cuerdas suenan.',
+      {
+        fig: [2],
+        p: [
+          [5, 2],
+          [4, 2],
+        ],
+      },
+    ],
+    [
+      'La menor tiene la misma forma, pero una cuerda más abajo, y suma el dedo uno en el traste uno de la segunda cuerda. La sexta no se toca: por eso lleva una equis.',
+      {
+        fig: [3],
+        p: [
+          [4, 2],
+          [3, 2],
+          [2, 1],
+        ],
+      },
+    ],
+    [
+      'Para que cada cuerda suene limpia, pisa con la punta de los dedos, justo detrás del traste, y arquea los dedos para no tapar las cuerdas de al lado.',
+      { fig: [4] },
+    ],
+    [
+      'El ejercicio es un arpegio: deja el acorde pisado y toca sus cuerdas una a una. El micrófono revisa que cada nota suene clara.',
+      {},
+    ],
+  ],
+  songs: [
+    [
+      'Horse with No Name',
+      'America',
+      'Alterna dos acordes muy sencillos.',
+      'horse+with+no+name+guitarra+tutorial',
+    ],
+    [
+      'Eleanor Rigby',
+      'The Beatles',
+      'Gira alrededor de Mi menor.',
+      'eleanor+rigby+guitarra+acordes+tutorial',
+    ],
+  ],
+});
+add('do-sol', {
+  title: 'Do mayor y Sol mayor',
+  kind: 'ejercicio',
+  dur: '8 min',
+  fig: 'chordsB',
+  bpm: 60,
+  goal: 'Sumar dos acordes mayores y cuidar la cuerda grave de cada uno.',
+  yt: 'acordes+do+sol+guitarra+principiantes',
+  notes: [
+    ...arp(0, 'C', [5, 4, 3, 2]),
+    ...arp(4, 'C', [5, 4, 3, 2]),
+    ...arp(8, 'G', [6, 5, 4, 1]),
+    ...arp(12, 'G', [6, 5, 4, 1]),
+  ],
+  steps: [
+    [
+      'Do mayor se arma en escalera: dedo tres en el traste tres de la quinta cuerda, dedo dos en el dos de la cuarta y dedo uno en el uno de la segunda.',
+      {
+        fig: [1],
+        p: [
+          [5, 3],
+          [4, 2],
+          [2, 1],
+        ],
+      },
+    ],
+    [
+      'En Do la sexta cuerda no suena. Empieza el rasgueo o el arpegio desde la quinta.',
+      { fig: [2], s: [5] },
+    ],
+    [
+      'Sol mayor abarca todo el mástil: dedo dos en el traste tres de la sexta, dedo uno en el dos de la quinta y dedo tres en el tres de la primera.',
+      {
+        fig: [3],
+        p: [
+          [6, 3],
+          [5, 2],
+          [1, 3],
+        ],
+      },
+    ],
+    [
+      'Las cuerdas del medio de Sol van al aire. Si suenan apagadas, es que algún dedo las está rozando.',
+      { fig: [4], s: [4, 3, 2] },
+    ],
+    [
+      'Toca el arpegio de cada acorde. Antes de empezar, mira el siguiente acorde y prepara los dedos en el aire.',
+      {},
+    ],
+  ],
+  songs: [
+    [
+      'Knockin’ on Heaven’s Door',
+      'Bob Dylan',
+      'Sol, Re, Do y La menor en bucle.',
+      'knockin+on+heavens+door+guitarra+tutorial',
+    ],
+    [
+      'Wonderwall',
+      'Oasis',
+      'Usa formas de Sol y Mi menor.',
+      'wonderwall+guitarra+tutorial+principiantes',
+    ],
+  ],
+});
+add('progresion', {
+  title: 'Re mayor y tu primera progresión',
+  kind: 'ejercicio',
+  dur: '9 min',
+  fig: 'chordsC',
+  bpm: 60,
+  goal: 'Encadenar Sol, Re, Mi menor y Do, la progresión de cientos de canciones.',
+  yt: 'progresion+sol+re+mi+menor+do+guitarra',
+  notes: [
+    ...arp(0, 'D', [4, 3, 2, 1]),
+    ...arp(4, 'G', [6, 4, 3, 1]),
+    ...arp(8, 'D', [4, 3, 2, 1]),
+    ...arp(12, 'Em', [6, 4, 3, 2]),
+    ...arp(16, 'C', [5, 4, 3, 2]),
+  ],
+  steps: [
+    [
+      'Re mayor es un triángulo pequeño en las tres cuerdas agudas: dedo uno en el traste dos de la tercera, dedo tres en el tres de la segunda y dedo dos en el dos de la primera.',
+      {
+        fig: [1],
+        p: [
+          [3, 2],
+          [2, 3],
+          [1, 2],
+        ],
+      },
+    ],
+    ['En Re solo suenan cuatro cuerdas: empieza en la cuarta, al aire.', { fig: [1], s: [4] }],
+    [
+      'Ahora encadena Sol, Re, Mi menor y Do. Es una progresión uno, cinco, seis, cuatro, y la vas a oír en muchísimas canciones pop y rock.',
+      { fig: [2, 1, 3, 4, 5] },
+    ],
+    [
+      'El truco para cambiar rápido es buscar dedos que se quedan o se deslizan. De Sol a Mi menor, por ejemplo, el dedo dos solo baja una cuerda.',
+      { fig: [2, 3] },
+    ],
+    ['Primero el arpegio de Re y luego la progresión, una nota por pulso.', {}],
+  ],
+  songs: [
+    [
+      'Let It Be',
+      'The Beatles',
+      'Una variante de la misma progresión.',
+      'let+it+be+guitarra+acordes+tutorial',
+    ],
+    [
+      'With or Without You',
+      'U2',
+      'Cuatro acordes que se repiten toda la canción.',
+      'with+or+without+you+guitarra+tutorial',
+    ],
+  ],
+});
+
+/* ---------- Nivel 3 · Ritmo y rasgueo ---------- */
+add('pulso', {
+  title: 'Rasgueo en negras y corcheas',
+  kind: 'ejercicio',
+  dur: '6 min',
+  fig: 'strum',
+  bpm: 70,
+  goal: 'Rasguear a tiempo con el brazo como un péndulo.',
+  yt: 'rasgueo+guitarra+principiantes+negras+corcheas',
+  notes: [
+    ...pattern(
+      ['Em', 'Em'],
+      [
+        [0, 'd'],
+        [1, 'd'],
+        [2, 'd'],
+        [3, 'd'],
+      ]
+    ),
+    ...pattern(
+      ['Em', 'Em'],
+      [
+        [0, 'd'],
+        [0.5, 'u'],
+        [1, 'd'],
+        [1.5, 'u'],
+        [2, 'd'],
+        [2.5, 'u'],
+        [3, 'd'],
+        [3.5, 'u'],
+      ]
+    ).map(([b, ...r]) => [b + 8, ...r]),
+  ],
+  steps: [
+    [
+      'Rasguear es barrer varias cuerdas con la púa de un solo golpe. La flecha hacia abajo va de la sexta a la primera; la flecha hacia arriba, al revés.',
+      { fig: [1, 2] },
+    ],
+    [
+      'Cuenta en voz alta: uno, dos, tres, cuatro. Cada número es una negra y lleva un golpe hacia abajo.',
+      { fig: [1] },
+    ],
+    [
+      'Las corcheas dividen cada pulso en dos: uno y, dos y. Abajo en el número, arriba en la y.',
+      { fig: [2] },
+    ],
+    [
+      'El brazo no para nunca: baja y sube como un péndulo, aunque a veces no toque las cuerdas. Así nunca pierdes el pulso.',
+      { fig: [4] },
+    ],
+    [
+      'Arma Mi menor y rasguea. Aquí el micrófono no escucha notas sino golpes: cuenta cada rasgueo y mira si cae a tiempo.',
+      { s: [6, 5, 4, 3, 2, 1] },
+    ],
+  ],
+  songs: [
+    [
+      'Bad Moon Rising',
+      'Creedence Clearwater Revival',
+      'Rasgueo constante y alegre.',
+      'bad+moon+rising+guitarra+tutorial',
+    ],
+  ],
+});
+add('patron', {
+  title: 'El patrón de rasgueo más usado',
+  kind: 'ejercicio',
+  dur: '8 min',
+  fig: 'strum',
+  bpm: 65,
+  goal: 'Tocar el patrón abajo, abajo-arriba, arriba-abajo-arriba sin perder el pulso.',
+  yt: 'patron+rasgueo+abajo+abajo+arriba+arriba+abajo+arriba',
+  notes: pattern(
+    ['Am', 'Am', 'C', 'C'],
+    [
+      [0, 'd'],
+      [1, 'd'],
+      [1.5, 'u'],
+      [2.5, 'u'],
+      [3, 'd'],
+      [3.5, 'u'],
+    ]
+  ),
+  steps: [
+    [
+      'Este patrón se usa en muchísimas canciones: abajo, abajo arriba, arriba abajo arriba.',
+      { fig: [3] },
+    ],
+    [
+      'Cuéntalo así: uno, dos y, y, cuatro y. En el tres el brazo baja sin tocar las cuerdas: es un golpe fantasma.',
+      { fig: [3, 4] },
+    ],
+    [
+      'Los golpes hacia arriba son más suaves y suelen tocar solo las cuerdas agudas. No hace falta llegar a la sexta.',
+      { fig: [2] },
+    ],
+    ['Dos compases en La menor y dos en Do. Empieza lento: el tempo se sube después.', {}],
+  ],
+  songs: [
+    [
+      'Riptide',
+      'Vance Joy',
+      'Rasgueo de corcheas con acentos.',
+      'riptide+guitarra+tutorial+rasgueo',
+    ],
+    [
+      'Zombie',
+      'The Cranberries',
+      'Patrón muy parecido sobre cuatro acordes.',
+      'zombie+cranberries+guitarra+tutorial',
+    ],
+  ],
+});
+add('cambios-ritmo', {
+  title: 'Cambiar de acorde sin perder el ritmo',
+  kind: 'ejercicio',
+  dur: '8 min',
+  fig: 'chordsC',
+  bpm: 60,
+  goal: 'Rasguear la progresión Sol, Re, Mi menor, Do sin parar entre acordes.',
+  yt: 'cambiar+acordes+rapido+guitarra+ritmo',
+  notes: pattern(
+    ['G', 'D', 'Em', 'C'],
+    [
+      [0, 'd'],
+      [1, 'd'],
+      [2, 'd'],
+      [2.5, 'u'],
+      [3, 'd'],
+      [3.5, 'u'],
+    ]
+  ),
+  steps: [
+    [
+      'El error más común es parar el brazo mientras la otra mano busca el acorde. El ritmo manda: el brazo sigue aunque el acorde llegue tarde.',
+      {},
+    ],
+    [
+      'Usa el último golpe de cada compás, el de arriba en el cuatro y, para soltar el acorde y viajar al siguiente. Si suenan cuerdas al aire ahí, no pasa nada.',
+      { fig: [5] },
+    ],
+    [
+      'Mira el siguiente acorde antes de tiempo y mueve primero el dedo que más lejos tiene que ir.',
+      { fig: [1, 2, 3, 4, 5] },
+    ],
+    ['Un compás por acorde: abajo, abajo, abajo arriba, abajo arriba.', {}],
+  ],
+  songs: [
+    [
+      'Stand by Me',
+      'Ben E. King',
+      'Sol, Mi menor, Do y Re con un ritmo constante.',
+      'stand+by+me+guitarra+tutorial',
+    ],
+  ],
+});
+
+/* ---------- Nivel 4 · Acordes de rock ---------- */
 const pc = (b, s, f, lab) => [b, s, f, { shape: [[s - 1, f + 2]], lab, oct: true }];
 add('power', {
   title: 'Power chords',
@@ -523,7 +944,7 @@ add('cambios', {
   ],
 });
 
-/* ---------- Nivel 3 · Técnica ---------- */
+/* ---------- Nivel 5 · Técnica ---------- */
 add('ligados', {
   title: 'Hammer-on y pull-off',
   kind: 'ejercicio',
@@ -652,7 +1073,7 @@ add('bends', {
   ],
 });
 
-/* ---------- Nivel 4 · Teoría aplicada ---------- */
+/* ---------- Nivel 6 · Teoría aplicada ---------- */
 const nn = (b, f, lab) => [b, 6, f, { lab }];
 add('notas', {
   title: 'Las notas del mástil',
@@ -875,7 +1296,7 @@ add('mayor', {
   ],
 });
 
-/* ---------- Nivel 5 · Improvisación y solos ---------- */
+/* ---------- Nivel 7 · Improvisación y solos ---------- */
 const r = (b, s, f, lab) => [b, s, f, { lab, oct: true }];
 add('blues', {
   title: 'Blues de 12 compases',
@@ -1019,7 +1440,51 @@ add('frases', {
   ],
 });
 
-/* ---------- Nivel 6 · Avanzado ---------- */
+/* ---------- Nivel 8 · Avanzado ---------- */
+add('jam', {
+  title: 'Improvisa sobre una base',
+  kind: 'teoria',
+  dur: '10 min',
+  fig: 'blues',
+  jam: true,
+  goal: 'Tocar libremente con la pentatónica de La menor sobre un blues que suena de fondo.',
+  yt: 'improvisar+blues+la+pentatonica+backing+track',
+  steps: [
+    [
+      'Ahora el ejercicio es tuyo. Pulsa «Base para improvisar» y sonará un blues de doce compases en La con batería, bajo y acordes.',
+      { fig: [1, 2, 3, 4] },
+    ],
+    [
+      'Toca solo notas de la pentatónica de La menor en el quinto traste. Todas funcionan sobre los tres acordes.',
+      {
+        p: [
+          [6, 5],
+          [6, 8],
+          [5, 5],
+          [5, 7],
+          [4, 5],
+          [4, 7],
+          [3, 5],
+          [3, 7],
+          [2, 5],
+          [2, 8],
+          [1, 5],
+          [1, 8],
+        ],
+      },
+    ],
+    [
+      'El micrófono marca en verde cada nota que esté en la escala. Al final verás qué porcentaje de tus notas encajó.',
+      {},
+    ],
+    [
+      'Usa lo que ya sabes: licks, bends y pregunta y respuesta. Deja silencios; respirar también es música.',
+      {},
+    ],
+    ['Usa auriculares si puedes: así el micrófono te oye a ti y no a la base.', {}],
+  ],
+  songs: [],
+});
 add('legato', {
   title: 'Legato de tres notas por cuerda',
   kind: 'ejercicio',
@@ -1110,6 +1575,87 @@ add('tapping', {
   ],
 });
 
+add('sweep', {
+  title: 'Sweep picking',
+  kind: 'ejercicio',
+  dur: '9 min',
+  bpm: 50,
+  goal: 'Barrer un arpegio de La menor con un solo movimiento de púa por dirección.',
+  yt: 'sweep+picking+tutorial+principiantes+la+menor',
+  notes: [
+    [0, 3, 14],
+    [0.5, 2, 13],
+    [1, 1, 12],
+    [1.5, 2, 13],
+    [2, 3, 14],
+    [2.5, 2, 13],
+    [3, 1, 12],
+    [3.5, 2, 13],
+    [4, 5, 12],
+    [4.5, 4, 14],
+    [5, 3, 14],
+    [5.5, 2, 13],
+    [6, 1, 12],
+    [6.5, 1, 17, { lab: '17h' }],
+    [7, 1, 12, { lab: '12p' }],
+    [7.5, 2, 13],
+    [8, 3, 14],
+    [8.5, 4, 14],
+    [9, 5, 12],
+  ],
+  steps: [
+    [
+      'En el sweep la púa no alterna: atraviesa varias cuerdas seguidas en la misma dirección, como un rasgueo a cámara lenta.',
+      {},
+    ],
+    [
+      'Empieza con tres cuerdas. Estas notas forman La menor: La, Do y Mi.',
+      {
+        p: [
+          [3, 14],
+          [2, 13],
+          [1, 12],
+        ],
+      },
+    ],
+    [
+      'Baja la púa por la tercera, la segunda y la primera en un solo movimiento, y vuelve subiendo igual.',
+      { s: [3, 2, 1] },
+    ],
+    [
+      'La clave es apagar cada nota al pasar a la siguiente: levanta un poco el dedo anterior. Si suenan juntas, es un acorde, no un arpegio.',
+      {
+        p: [
+          [3, 14],
+          [2, 13],
+        ],
+      },
+    ],
+    [
+      'Luego amplía a cinco cuerdas desde el traste doce de la quinta. Arriba haces un ligado al diecisiete y vuelves.',
+      {
+        p: [
+          [5, 12],
+          [4, 14],
+          [1, 17],
+        ],
+      },
+    ],
+    [
+      'Hazlo muy lento y en «A mi ritmo»: cada nota tiene que sonar sola. La velocidad llega con semanas de práctica.',
+      {},
+    ],
+  ],
+  songs: [
+    [
+      'Far Beyond the Sun',
+      'Yngwie Malmsteen',
+      'Arpegios barridos a gran velocidad.',
+      'far+beyond+the+sun+sweep+tutorial',
+    ],
+  ],
+});
+
 const LEVELS = [
   {
     t: 'Preparación',
@@ -1122,6 +1668,18 @@ const LEVELS = [
     sub: 'Púa, dedos y tu primer riff',
     c: ['#ffc14a', '#ff6a2e'],
     ids: ['pua', 'arana', 'riff'],
+  },
+  {
+    t: 'Acordes abiertos',
+    sub: 'Mi menor, La menor, Do, Sol y Re',
+    c: ['#ff7aa2', '#d6246e'],
+    ids: ['em-am', 'do-sol', 'progresion'],
+  },
+  {
+    t: 'Ritmo y rasgueo',
+    sub: 'Pulso, patrones y cambios',
+    c: ['#ffd84a', '#e08a00'],
+    ids: ['pulso', 'patron', 'cambios-ritmo'],
   },
   {
     t: 'Acordes de rock',
@@ -1143,15 +1701,15 @@ const LEVELS = [
   },
   {
     t: 'Improvisación y solos',
-    sub: 'Blues, licks y frases',
+    sub: 'Blues, licks, frases y bases',
     c: ['#3ddc84', '#0b8a6a'],
-    ids: ['blues', 'licks', 'frases'],
+    ids: ['blues', 'licks', 'frases', 'jam'],
   },
   {
     t: 'Avanzado',
-    sub: 'Legato y tapping',
+    sub: 'Legato, tapping y sweep',
     c: ['#3a3a48', '#0c0c12'],
-    ids: ['legato', 'tapping'],
+    ids: ['legato', 'tapping', 'sweep'],
   },
 ];
 LEVELS.forEach((lv, i) =>
@@ -1379,7 +1937,84 @@ function blues() {
   return `<svg viewBox="0 0 720 230" class="figsvg" role="img" aria-label="Blues de 12 compases en La">${g}
       ${badge(1, 36, 57, 70, 57)}${badge(2, 36, 121, 70, 121)}${badge(3, 36, 185, 70, 185)}${badge(4, 690, 140, 650, 160)}</svg>`;
 }
-const FIGS = { parts, amp, hands, tab, power, blues };
+/* Diagrama de acorde: cuerdas en vertical (sexta a la izquierda), trastes en horizontal. */
+const FINGER = ['#ff5468', '#ffa43a', '#4fd97f', '#45a8ff'];
+function chordBox(ch, ox, oy, { h, hx, ho } = {}) {
+  const { pos, fing } = CHORDS[ch],
+    sx = (s) => ox + (6 - s) * 24,
+    fy = (f) => oy + (f - 0.5) * 32;
+  let g = `<text x="${ox + 60}" y="${oy - 40}" class="ch" text-anchor="middle">${ch}</text><text x="${ox + 60}" y="${oy + 152}" class="lb" text-anchor="middle">${NAME[ch]}</text>`;
+  g += `<rect x="${ox - 3}" y="${oy - 6}" width="126" height="7" rx="2" fill="#efe6d0"/>`;
+  for (let f = 1; f <= 4; f++)
+    g += `<line x1="${ox}" x2="${ox + 120}" y1="${oy + f * 32}" y2="${oy + f * 32}" stroke="#8d8d9a" stroke-width="2"/>`;
+  for (let s = 1; s <= 6; s++)
+    g += `<line x1="${sx(s)}" x2="${sx(s)}" y1="${oy}" y2="${oy + 128}" stroke="#e6e6e6" stroke-width="${1 + (s - 1) * 0.35}"/>`;
+  let open = '',
+    mute = '',
+    dots = '';
+  for (let s = 1; s <= 6; s++) {
+    const p = pos.find(([q]) => q === s);
+    if (!p)
+      mute += `<path d="M${sx(s) - 6} ${oy - 26}l12 12M${sx(s) + 6} ${oy - 26}l-12 12" stroke="#ff5468" stroke-width="2.5"/>`;
+    else if (p[1] === 0)
+      open += `<circle cx="${sx(s)}" cy="${oy - 20}" r="6.5" fill="none" stroke="#e6e6e6" stroke-width="2"/>`;
+    else {
+      const k = fing[s];
+      dots += `<circle cx="${sx(s)}" cy="${fy(p[1])}" r="11" fill="${FINGER[k - 1]}"/><text x="${sx(s)}" y="${fy(p[1]) + 5}" class="fn" text-anchor="middle">${k}</text>`;
+    }
+  }
+  const wrap = (k, x) => (k ? `<g class="hs" data-h="${k}">${x}</g>` : x);
+  return wrap(h, g + wrap(hx, mute) + wrap(ho, open) + dots);
+}
+const chordsA = () =>
+  `<svg viewBox="0 0 620 260" class="figsvg" role="img" aria-label="Diagramas de Mi menor y La menor">
+    <g class="hs" data-h="1"><text x="70" y="50" class="lb" text-anchor="middle">6ª</text><text x="190" y="50" class="lb" text-anchor="middle">1ª</text><text x="50" y="142" class="lb" text-anchor="end">traste 2</text></g>
+    ${chordBox('Em', 70, 90, { h: 2 })}${chordBox('Am', 260, 90, { h: 3 })}
+    <g class="hs" data-h="4" transform="translate(420,60)"><rect x="0" y="96" width="180" height="10" rx="3" fill="#3a2114"/><rect x="88" y="84" width="6" height="22" fill="#d8d8d8"/><path d="M20 20C40 10 70 20 76 60s-2 34-6 36" fill="none" stroke="#e8c4a8" stroke-width="18" stroke-linecap="round"/><text x="90" y="140" class="lb" text-anchor="middle">punta, detrás del traste</text></g>
+    ${badge(1, 22, 100, 22, 124)}${badge(4, 600, 50, 560, 90)}
+  </svg>`;
+const chordsB = () =>
+  `<svg viewBox="40 0 580 260" class="figsvg" role="img" aria-label="Diagramas de Do mayor y Sol mayor">
+    ${chordBox('C', 140, 90, { h: 1, hx: 2 })}${chordBox('G', 400, 90, { h: 3, ho: 4 })}
+    ${badge(2, 100, 64, 136, 70)}${badge(4, 580, 64, 546, 70)}
+  </svg>`;
+const chordsC = () => {
+  const xs = [30, 205, 380, 555],
+    seq = ['G', 'D', 'Em', 'C'],
+    hs = [2, 1, 3, 4],
+    deg = ['I', 'V', 'vi', 'IV'];
+  let g = seq.map((c, i) => chordBox(c, xs[i] + 10, 92, { h: hs[i] })).join('');
+  g += `<g class="hs" data-h="5">${deg.map((d, i) => `<text x="${xs[i] + 70}" y="20" class="dg" text-anchor="middle" style="font-size:15px">${d}</text>`).join('')}${[0, 1, 2].map((i) => `<path d="M${xs[i] + 145} 150h20m-7-6 7 6-7 6" fill="none" stroke="#e9e6df" stroke-width="2.5"/>`).join('')}</g>`;
+  return `<svg viewBox="0 0 720 260" class="figsvg" role="img" aria-label="Progresión Sol, Re, Mi menor, Do">${g}</svg>`;
+};
+function strumFig() {
+  const arrow = (x, y, up, ghost) =>
+    `<path d="M${x} ${up ? y + 26 : y - 26}V${up ? y - 22 : y + 22}m-9 ${up ? 10 : -10} 9 ${up ? -10 : 10} 9 ${up ? 10 : -10}" fill="none" stroke="${ghost ? '#8d8d9a' : up ? '#45a8ff' : '#ffa43a'}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"${ghost ? ' stroke-dasharray="5 6"' : ''}/>`;
+  const cnt = ['1', 'y', '2', 'y', '3', 'y', '4', 'y'],
+    x = (i) => 150 + i * 66;
+  let downs = '',
+    ups = '',
+    lab = '';
+  cnt.forEach((c, i) => {
+    lab += `<text x="${x(i)}" y="38" class="${i % 2 ? 'lb' : 'tnum'}" text-anchor="middle">${c}</text>`;
+    if (i % 2) ups += arrow(x(i), 80, true);
+    else downs += arrow(x(i), 80, false);
+  });
+  const pat = ['d', '', 'd', 'u', 'g', 'u', 'd', 'u'];
+  let p = '',
+    gh = '';
+  pat.forEach((d, i) => {
+    if (d === 'g') gh += arrow(x(i), 190, false, true);
+    else if (d) p += arrow(x(i), 190, d === 'u');
+  });
+  return `<svg viewBox="0 0 720 250" class="figsvg" role="img" aria-label="Rasgueo: abajo en los números, arriba en las y">
+    ${lab}<text x="24" y="86" class="lb" text-anchor="start">corcheas</text><text x="24" y="196" class="lb" text-anchor="start">patrón</text>
+    <g class="hs" data-h="1">${downs}</g><g class="hs" data-h="2">${ups}</g>
+    <g class="hs" data-h="3">${p}</g><g class="hs" data-h="4">${gh}<text x="${x(4)}" y="242" class="lb" text-anchor="middle">fantasma</text></g>
+    <path d="M110 135H690" stroke="#33333f" stroke-width="1.5"/>
+  </svg>`;
+}
+const FIGS = { parts, amp, hands, tab, power, blues, chordsA, chordsB, chordsC, strum: strumFig };
 const LEGEND = {
   parts: [
     'Cuerpo',
@@ -1399,5 +2034,9 @@ const LEGEND = {
   tab: ['Línea = cuerda', 'Número = traste', '0 = al aire', 'Se lee así →', 'Apiladas = juntas'],
   power: ['Fundamental', 'Quinta', 'Forma móvil'],
   blues: ['Compases 1–4', 'Compases 5–8', 'Compases 9–12', 'Turnaround'],
+  chordsA: ['Cómo leer el diagrama', 'Mi menor', 'La menor', 'Dedos arqueados'],
+  chordsB: ['Do mayor', 'X = no suena', 'Sol mayor', 'O = al aire'],
+  chordsC: ['V · Re mayor', 'I · Sol mayor', 'vi · Mi menor', 'IV · Do mayor', 'Orden I–V–vi–IV'],
+  strum: ['↓ en los números', '↑ en las «y»', 'Patrón ↓ ↓↑ ↑↓↑', 'Golpe fantasma'],
 };
 export { L as LESSONS, LEVELS, FIGS, LEGEND };

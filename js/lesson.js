@@ -211,9 +211,13 @@ export function updateLive() {
       d.textContent = nx.shape ? nx.lab : nx.lab;
       d.style.background = COL[nx.s];
       $('#nxTxt').textContent = where(nx);
-      $('#nxName').textContent = nx.shape
-        ? 'Power chord · suena ' + nname(nx.m)
-        : 'Suena ' + nname(nx.m);
+      $('#nxName').textContent = nx.strum
+        ? 'Rasgueo · el micrófono cuenta el golpe'
+        : nx.chord
+          ? `Acorde ${nx.chord} · suena ${nname(nx.m)}`
+          : nx.shape
+            ? 'Power chord · suena ' + nname(nx.m)
+            : 'Suena ' + nname(nx.m);
       $('#nxK').textContent = S.run && S.run.mode !== 'demo' ? 'Toca ahora' : 'Primera nota';
     }
   }

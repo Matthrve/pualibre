@@ -40,6 +40,34 @@ export function ln(c, a, b, x, y) {
   c.lineTo(x, y);
   c.stroke();
 }
+/** Un rasgueo en la tira: flecha de color sobre las cuerdas que toca y el acorde encima. */
+function drawStrum(c, n, x, sT, sB, tT, tg) {
+  const good = n.res === 'perfect' || n.res === 'ok',
+    miss = n.res === 'miss',
+    up = n.strum === 'u',
+    strings = [n.s, ...n.shape.map(([s]) => s)],
+    lo = Math.max(...strings),
+    hi = up ? Math.max(Math.min(...strings), lo - 3) : Math.min(...strings),
+    y0 = tT + (hi - 1) * tg - 6,
+    y1 = tT + (lo - 1) * tg + 6;
+  c.strokeStyle = miss ? '#44444f' : good ? '#4fd97f' : up ? '#45a8ff' : '#ffa43a';
+  c.lineWidth = good ? 5 : 4;
+  c.lineCap = 'round';
+  const [from, to] = up ? [y1, y0] : [y0, y1];
+  ln(c, x, from, x, to);
+  const d = up ? -1 : 1;
+  ln(c, x, to, x - 7, to - d * 9);
+  ln(c, x, to, x + 7, to - d * 9);
+  c.lineCap = 'butt';
+  c.fillStyle = miss ? '#6d6d7a' : '#d5d5de';
+  c.font = '700 12px Inter,sans-serif';
+  c.textAlign = 'center';
+  c.fillText(n.chord, x, tT - 6);
+  c.textAlign = 'left';
+  // En el pentagrama, una barra de ritmo en lugar de la nota.
+  c.fillStyle = c.strokeStyle;
+  c.fillRect(x - 4, (sT + sB) / 2 - 4, 8, 8);
+}
 export function drawStrip(b) {
   const W = sc.clientWidth,
     H = sc.clientHeight;
@@ -79,6 +107,10 @@ export function drawStrip(b) {
   for (const n of S.lesson.notes) {
     const x = hx + (n.b - b) * pp;
     if (x < -20 || x > W + 20) continue;
+    if (n.strum) {
+      drawStrum(c, n, x, sT, sB, tT, tg);
+      continue;
+    }
     const [L, acc] = DIA[(n.m + 12) % 12],
       dn = (Math.floor((n.m + 12) / 12) - 1) * 7 + L,
       y = sB - ((dn - 30) * g) / 2;
@@ -122,6 +154,15 @@ export function drawStrip(b) {
       c.textAlign = 'left';
     };
     gem(n.s, n.shape ? n.f : n.lab);
+    if (n.chord && !n.shape) {
+      const i = S.lesson.notes.indexOf(n),
+        prev = S.lesson.notes[i - 1];
+      if (!prev || prev.chord !== n.chord || n.b % 4 === 0) {
+        c.fillStyle = '#d5d5de';
+        c.font = '700 12px Inter,sans-serif';
+        c.fillText(n.chord, x - 6, 13);
+      }
+    }
     if (n.shape) {
       n.shape.forEach(([s2, f2]) => gem(s2, f2));
       c.fillStyle = '#d5d5de';
