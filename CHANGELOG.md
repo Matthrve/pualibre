@@ -1,5 +1,31 @@
 # Cambios
 
+## 0.4.0 · 2026-12-07
+
+Más contenido: de 30 a 42 lecciones y de 9 a 11 niveles.
+
+### Lecciones nuevas
+
+- **Acordes con cejilla** (nivel nuevo): Fa mayor, Si menor y formas móviles (Fa, Sol, La menor y Do). Los diagramas dibujan la cejilla y el traste donde empieza el acorde.
+- **Ritmo y rasgueo**: rasgueo en semicorcheas.
+- **Acordes de rock**: el galope con palm mute.
+- **Teoría aplicada**: intervalos y los acordes de una tonalidad.
+- **Oído** (nivel nuevo): encontrar notas e intervalos de oído.
+- **Improvisación**: cajas 2 a 5 de la pentatónica, con un mapa de las cinco cajas, y blues en Mi con cuerdas al aire.
+
+### Funciones nuevas
+
+- **Modo oído**: la nota se esconde en el mástil, la tablatura y el pentagrama, y suena como pregunta. Se repite al fallar o con «Repetir sonido». El micrófono no escucha mientras suena la pregunta.
+- **Base para improvisar** en La, Mi o Sol y a 70, 90 o 110 BPM. El mapa de la escala sigue a la tonalidad.
+
+### Correcciones
+
+- Las etiquetas de las figuras que debían ir alineadas a la izquierda o a la derecha salían centradas y a veces cortadas.
+
+### Pruebas
+
+- 510 pruebas unitarias. Comprueban también la teoría: notas de cada caja, distancia de cada intervalo, nota de cada grado y notas de los acordes con cejilla.
+
 ## 0.3.0 · 2026-12-07
 
 Más lecciones: de 22 a 30, en 9 niveles, y ahora también acordes, ritmo e improvisación con base.

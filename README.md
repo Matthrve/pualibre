@@ -9,11 +9,12 @@
 ## Qué incluye
 
 - **Páginas propias** para cada nivel y cada lección (`#nivel-2`, `#leccion-power`…), con migas de pan y botones atrás/adelante del navegador.
-- **Ruta de 9 niveles y 30 lecciones**: partes de la guitarra, el ampli, postura y púa, afinación, tablatura, púa alterna, acordes abiertos (Mi menor, La menor, Do, Sol, Re), rasgueo y patrones de ritmo, power chords, palm muting, hammer-on y pull-off, slides, bends, notas del mástil, escalas, blues de 12 compases, licks, frases de solo, improvisación sobre una base, legato, tapping y sweep picking.
+- **Ruta de 11 niveles y 42 lecciones**: partes de la guitarra, el ampli, postura y púa, afinación, tablatura, púa alterna, acordes abiertos (Mi menor, La menor, Do, Sol, Re), rasgueo en corcheas y semicorcheas, power chords, palm muting y galope, acordes con cejilla (Fa, Si menor, formas móviles), hammer-on y pull-off, slides, bends, notas del mástil, escalas, intervalos, acordes de una tonalidad, oído, blues de 12 compases, licks, frases de solo, las cinco cajas de la pentatónica, improvisación sobre una base, legato, tapping y sweep picking.
 - **Explicación con voz**: al abrir una lección, la voz del navegador la lee paso a paso con subtítulos, mientras el mástil o la figura resaltan lo que se explica.
 - **Mástil interactivo**: recórrelo con el ratón, haz clic en una cuerda para tocarla o arrastra para rasguear.
 - **Detección de notas por micrófono**: en el modo «A mi ritmo» el ejercicio espera a que toques la nota correcta; en «Con tempo» evalúa la nota y el momento. En las lecciones de rasgueo cuenta los golpes.
-- **Base para improvisar**: un blues en La que suena de fondo mientras el mástil muestra la escala y el micrófono marca qué notas encajan.
+- **Base para improvisar**: un blues en La, Mi o Sol, a tres tempos, que suena de fondo mientras el mástil muestra la escala y el micrófono marca qué notas encajan.
+- **Ejercicios de oído**: la app toca una nota o un intervalo y lo buscas en la guitarra sin verlo escrito.
 - **Accesible con teclado**: el mástil se toca con las flechas y Espacio, y los textos cumplen el contraste AA.
 - **Guitarra 3D** en la portada (Three.js) que puedes rasguear.
 - **Sonido de guitarra eléctrica** sintetizado (cuerda pulsada Karplus-Strong + simulación de ampli limpio o crunch).
