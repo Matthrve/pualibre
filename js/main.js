@@ -5,7 +5,7 @@ import { initGuitar3D, vibrateString } from './guitar3d.js';
 import { jam, stepJam } from './jam.js';
 import { updateLive } from './lesson.js';
 import { G, build, drawNeck, mouse, setCamTarget, updateCamera } from './neck.js';
-import { renderRail, renderStats, route } from './pages.js';
+import { renderRail, renderStats, route, view } from './pages.js';
 import { stepRun } from './practice.js';
 import { S, nextUndone } from './state.js';
 import { drawStrip, sizeStrip } from './strip.js';
@@ -29,11 +29,14 @@ export function frame() {
     const r = Math.max(0, Math.min(1, (mouse.x - G.W * 0.12) / (G.W * 0.76)));
     setCamTarget(r * (G.len - G.W));
   }
-  updateCamera();
-  drawNeck(now, b);
-  if (S.lesson.notes.length) {
-    drawStrip(b == null ? -1.5 : b);
-    updateLive();
+  // El mástil y la tablatura solo se dibujan en la página de lección, que es donde se ven.
+  if (view === 'lesson') {
+    updateCamera();
+    drawNeck(now, b);
+    if (S.lesson.notes.length) {
+      drawStrip(b == null ? -1.5 : b);
+      updateLive();
+    }
   }
   requestAnimationFrame(frame);
 }
@@ -45,4 +48,7 @@ route();
 build();
 sizeStrip();
 requestAnimationFrame(frame);
-initGuitar3D();
+// En móvil la guitarra 3D arranca cuando la página ya responde; en escritorio, enseguida.
+if (matchMedia('(max-width: 760px), (pointer: coarse)').matches)
+  (window.requestIdleCallback || ((f) => setTimeout(f, 1)))(initGuitar3D, { timeout: 2000 });
+else initGuitar3D();

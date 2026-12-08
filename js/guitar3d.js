@@ -15,13 +15,16 @@ export function initGuitar3D() {
   const T = window.THREE,
     canvas = $('#g3d');
   if (!T) return;
+  // En móvil (pantalla estrecha o táctil) se dibuja más ligero: sin antialias, a 1,5x
+  // como máximo y a 30 fps. En escritorio todo queda igual.
+  const LITE = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
   let R;
   try {
-    R = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    R = new T.WebGLRenderer({ canvas, antialias: !LITE, alpha: true });
   } catch {
     return; // Sin WebGL: la portada se queda sin guitarra 3D.
   }
-  R.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  R.setPixelRatio(Math.min(LITE ? 1.5 : 2, devicePixelRatio || 1));
   R.outputEncoding = T.sRGBEncoding;
   R.toneMapping = T.ACESFilmicToneMapping;
   R.toneMappingExposure = 1;
@@ -313,8 +316,16 @@ export function initGuitar3D() {
     const h = ray.intersectObjects(hits)[0];
     return h ? h.object.userData.s : null;
   };
+  /* Modo quieto (solo móvil): si el teléfono no llega a ~18 fps, la guitarra deja de
+     animarse sola y solo se mueve un momento cuando la tocas o haces scroll. */
+  let still = false,
+    wakeUntil = 0;
+  const wake = () => (wakeUntil = performance.now() + 1500);
+  addEventListener('scroll', wake, { passive: true });
+  canvas.addEventListener('pointerdown', wake);
   strike3d = (s) => {
     if (strings[s]) strings[s].amp = 1;
+    wake();
   };
   const strike = (s) => {
     pluck(s, 0);
@@ -324,6 +335,7 @@ export function initGuitar3D() {
     }
   };
   canvas.addEventListener('pointermove', (e) => {
+    wake();
     const r = canvas.getBoundingClientRect();
     look.x = (e.clientX - r.left) / r.width - 0.5;
     look.y = (e.clientY - r.top) / r.height - 0.5;
@@ -357,10 +369,29 @@ export function initGuitar3D() {
     vis = es[0].isIntersecting;
   }).observe(canvas);
   const rot = { x: 0, y: 0 };
-  function loop() {
+  let last = 0,
+    sampled = 0,
+    slowFrames = 0;
+  function loop(now = performance.now()) {
     requestAnimationFrame(loop);
     if (!vis) return;
-    const t = (performance.now() - t0) / 1000,
+    if (LITE) {
+      const dt = now - last;
+      if (dt < 31) return; // 30 fps como máximo
+      if (!still && now - t0 > 600 && sampled < 30) {
+        sampled++;
+        if (dt > 55) slowFrames++;
+        if (sampled === 30 && slowFrames > 15) {
+          // Va lento: se queda quieta, ya en su pose final (sin cortar la entrada a medias).
+          still = true;
+          t0 = now - 2000;
+          wakeUntil = now + 120;
+        }
+      }
+      if (still && now > wakeUntil) return;
+      last = now;
+    }
+    const t = (now - t0) / 1000,
       intro = Math.min(1, t / 1.8),
       e = 1 - Math.pow(1 - intro, 3),
       sc = Math.min(1, scrollY / innerHeight);
