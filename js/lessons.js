@@ -694,8 +694,14 @@ add('progresion', {
       { fig: [2, 1, 3, 4, 5] },
     ],
     [
-      'El truco para cambiar rápido es buscar dedos que se quedan o se deslizan. De Sol a Mi menor, por ejemplo, el dedo dos solo baja una cuerda.',
-      { fig: [2, 3] },
+      'El truco para cambiar rápido es buscar dedos que se quedan o se deslizan. De Mi menor a Do, por ejemplo, el dedo dos pasa de la quinta a la cuarta cuerda sin salir del traste 2.',
+      {
+        fig: [3, 4],
+        p: [
+          [5, 2],
+          [4, 2],
+        ],
+      },
     ],
     ['Primero el arpegio de Re y luego la progresión, una nota por pulso.', {}],
   ],
