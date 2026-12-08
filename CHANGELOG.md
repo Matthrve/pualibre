@@ -1,5 +1,22 @@
 # Cambios
 
+## 0.5.0 · 2026-12-08
+
+Práctica cómoda en el móvil y portada más ligera. La versión de escritorio se ve igual que antes: se comparó página por página, píxel a píxel.
+
+### Móvil
+
+- **Práctica compacta**: una sola fila con «Ajustes», «Ejemplo» y el botón de empezar. «Ajustes» resume el modo, el ritmo y el tempo, y al tocarlo despliega todas las opciones.
+- Al empezar, los ajustes se pliegan y la práctica sube a la vista. En vertical caben la tablatura, el mástil y la nota siguiente; en horizontal, la tablatura y el mástil.
+- Cabeza de la guitarra más pequeña: en vertical se ve un traste más.
+- Botones y enlaces de al menos 44 px en pantallas táctiles.
+
+### Rendimiento
+
+- El mástil y la tablatura ya no se dibujan cuando no estás en una lección.
+- En móvil, la guitarra 3D arranca cuando la página ya responde, usa menos resolución y 30 fps. Si el teléfono va lento, se queda quieta y solo se mueve al tocarla.
+- En el peor caso medido (CPU 4× más lenta y sin tarjeta gráfica), la portada pasa de 6 a 60 fps y la primera pintura en móvil baja de 2,1 s a 1,5 s.
+
 ## 0.4.0 · 2026-12-07
 
 Más contenido: de 30 a 42 lecciones y de 9 a 11 niveles.

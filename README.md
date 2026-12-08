@@ -15,6 +15,7 @@
 - **Detección de notas por micrófono**: en el modo «A mi ritmo» el ejercicio espera a que toques la nota correcta; en «Con tempo» evalúa la nota y el momento. En las lecciones de rasgueo cuenta los golpes.
 - **Base para improvisar**: un blues en La, Mi o Sol, a tres tempos, que suena de fondo mientras el mástil muestra la escala y el micrófono marca qué notas encajan.
 - **Ejercicios de oído**: la app toca una nota o un intervalo y lo buscas en la guitarra sin verlo escrito.
+- **Pensada también para el móvil**: en pantallas pequeñas la práctica se compacta para que la tablatura y el mástil quepan en pantalla, en vertical y en horizontal.
 - **Accesible con teclado**: el mástil se toca con las flechas y Espacio, y los textos cumplen el contraste AA.
 - **Guitarra 3D** en la portada (Three.js) que puedes rasguear.
 - **Sonido de guitarra eléctrica** sintetizado (cuerda pulsada Karplus-Strong + simulación de ampli limpio o crunch).
