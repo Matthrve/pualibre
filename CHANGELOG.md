@@ -1,5 +1,17 @@
 # Cambios
 
+## 0.5.1 · 2026-12-08
+
+### Documentación
+
+- README al día: capturas nuevas (portada, lección, práctica en escritorio y en el móvil), sección «Cómo funciona por dentro» y sección de calidad.
+- Guía nueva para escribir lecciones: `docs/LECCIONES.md`.
+- Capturas comprimidas: la de la portada baja de 1,1 MB a 120 KB.
+
+### Correcciones
+
+- «Re mayor y tu primera progresión»: el consejo para cambiar de acorde decía que de Sol a Mi menor el dedo 2 solo cambia de cuerda, pero también cambia de traste. Ahora usa Mi menor → Do, donde sí es exacto.
+
 ## 0.5.0 · 2026-12-08
 
 Práctica cómoda en el móvil y portada más ligera. La versión de escritorio se ve igual que antes: se comparó página por página, píxel a píxel.
