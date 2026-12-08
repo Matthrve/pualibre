@@ -27,9 +27,12 @@ export function rng(a) {
 export function geo() {
   const W = cv.clientWidth,
     H = cv.clientHeight,
-    f1 = Math.max(95, Math.min(170, W / 7.5)),
+    // En pantallas estrechas (móvil) la cabeza se encoge y los trastes son algo más
+    // cortos, para ver un traste más; desde 600 px todo queda como siempre.
+    narrow = W < 600,
+    f1 = Math.max(narrow ? 78 : 95, Math.min(170, W / 7.5)),
     L = f1 / (1 - Math.pow(2, -1 / 12)),
-    nut = 150,
+    nut = narrow ? 92 : 150,
     Y0 = H * 0.12,
     Y1 = H * 0.8;
   const fx = (f) => nut + L * (1 - Math.pow(2, -f / 12));
@@ -79,14 +82,15 @@ export function build() {
     g.arc(bx + 83, G.sy(s), 3.2, 0, 7);
     g.fill();
   }
+  const k = nut / 150; // escala de la cabeza (1 en escritorio)
   const hs = g.createLinearGradient(0, Y0 - 30, 0, Y1 + 30);
   hs.addColorStop(0, '#e2bf86');
   hs.addColorStop(1, '#b8904f');
   g.fillStyle = hs;
   g.beginPath();
   g.moveTo(nut, Y0 - 2);
-  g.lineTo(18, Y0 - 26);
-  g.quadraticCurveTo(4, H / 2, 18, Y1 + 26);
+  g.lineTo(18 * k, Y0 - 26);
+  g.quadraticCurveTo(4 * k, H / 2, 18 * k, Y1 + 26);
   g.lineTo(nut, Y1 + 2);
   g.closePath();
   g.fill();
@@ -102,8 +106,8 @@ export function build() {
     g.lineTo(nut, G.sy(s));
     g.stroke();
   };
-  [3, 2, 1].forEach((s, i) => peg(40 + i * 34, Y0 - 10, s));
-  [4, 5, 6].forEach((s, i) => peg(40 + i * 34, Y1 + 10, s));
+  [3, 2, 1].forEach((s, i) => peg((40 + i * 34) * k, Y0 - 10, s));
+  [4, 5, 6].forEach((s, i) => peg((40 + i * 34) * k, Y1 + 10, s));
   const wood = g.createLinearGradient(0, Y0, 0, Y1);
   wood.addColorStop(0, '#4a2c1b');
   wood.addColorStop(0.5, '#3a2114');

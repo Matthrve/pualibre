@@ -1994,3 +1994,158 @@ footer .in {
 .figsvg [text-anchor='end'] {
   text-anchor: end;
 }
+
+/* ===== Práctica compacta en móvil =====
+   Solo en pantallas de hasta 760 px o en un teléfono en horizontal (táctil y bajo).
+   En escritorio el botón de ajustes no existe y nada de esto se aplica. */
+.setb {
+  display: none;
+}
+@media (max-width: 760px), (max-height: 520px) and (orientation: landscape) and (pointer: coarse) {
+  .app {
+    scroll-margin-top: 8px;
+    border-radius: 20px;
+  }
+  .app .tool {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+  /* Fila fija: ajustes, ejemplo y empezar. */
+  .setb {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    order: 0;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 9px 12px;
+    font-size: 13px;
+    text-align: left;
+  }
+  .setb svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+  .setb #setSum {
+    min-width: 0;
+    line-height: 1.25;
+  }
+  /* Cada ajuste en su línea. */
+  .setb #setSum > span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .app.setopen .setb {
+    border-color: #8d8d9a;
+    background: #1b1b23;
+  }
+  .app .tool #demo {
+    order: 1;
+    flex: none;
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+  .app .tool .play {
+    order: 2;
+    width: 52px;
+    height: 52px;
+    margin-left: 0;
+  }
+  .app .tool #jamBtn,
+  .app .tool #jamOpts {
+    order: 3;
+  }
+  /* Panel de ajustes: modo, ritmo, tempo, volumen y sonido, plegado por defecto. */
+  .app .tool .seg {
+    display: none;
+    order: 4;
+    flex: 1 1 100%;
+  }
+  .app .tool .seg button {
+    flex: 1;
+  }
+  .app.setopen .tool .seg {
+    display: flex;
+  }
+  .app .t2 {
+    display: none;
+  }
+  .app.setopen .t2 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    padding: 8px 12px 12px;
+  }
+  .app.setopen .t2 .rng {
+    flex: 1 1 100%;
+  }
+  .app.setopen .t2 .rng input {
+    flex: 1;
+    width: auto;
+  }
+  .app.setopen .t2 .seg {
+    flex: 1 1 100%;
+  }
+  .app.setopen .t2 .seg button {
+    flex: 1;
+  }
+  /* Tarjetas de abajo, más compactas. */
+  .app .live {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 14px;
+    padding: 12px;
+  }
+  .app .live .nextc {
+    grid-column: 1 / -1;
+    padding: 10px 12px;
+    gap: 12px;
+  }
+  .app.noex .live {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .nb {
+    width: 44px;
+    height: 44px;
+    font-size: 15px;
+  }
+  .app #fbk {
+    font-size: 17px;
+    line-height: 1.3;
+  }
+  .app #heard {
+    font-size: 13px;
+  }
+  .app .live .pg {
+    min-width: 96px;
+    text-align: right;
+  }
+  .app .pg b {
+    font-size: 17px;
+  }
+  .app > .hint {
+    padding: 0 12px 12px;
+    font-size: 12px;
+  }
+}
+/* Objetivos táctiles de al menos 44 px en pantallas táctiles. */
+@media (pointer: coarse) {
+  .crumbs a,
+  .how summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+/* Teléfono en horizontal: tablatura y mástil más bajos para que quepan juntos bajo la barra. */
+@media (max-height: 520px) and (orientation: landscape) and (pointer: coarse) {
+  .app #strip {
+    height: 108px;
+    scroll-margin-top: 4px;
+  }
+  .app .neck {
+    height: 200px;
+  }
+}

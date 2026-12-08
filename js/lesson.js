@@ -5,7 +5,7 @@ import { $, $$ } from './dom.js';
 import { G, focusFrets, setCamTarget } from './neck.js';
 import { stopJam } from './jam.js';
 import { renderNav } from './pages.js';
-import { fb, stopPractice, ui, where } from './practice.js';
+import { fb, setSummary, stopPractice, ui, where } from './practice.js';
 import { S, st } from './state.js';
 
 export function setFig(a) {
@@ -123,6 +123,7 @@ export function selectLesson(id, auto) {
   $('#jamBtn').hidden = !S.lesson.jam;
   $('#jamOpts').hidden = !S.lesson.jam;
   ui();
+  setSummary();
   if (S.lesson.jam) $('#jamKey').value = S.lesson.jam === true ? 'A' : S.lesson.jam;
   if (S.lesson.action) {
     $('#lAction').textContent = S.lesson.action.label;

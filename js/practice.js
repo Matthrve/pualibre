@@ -67,6 +67,14 @@ export async function start(m) {
     audio();
     if (!S.lesson.notes.length) return;
     if (m === 'demo' && S.lesson.ear) return;
+    // En móvil, al empezar se pliegan los ajustes y la práctica sube a la vista.
+    if (COMPACT.matches) {
+      openSettings(false);
+      $(LANDSCAPE.matches ? '#strip' : '#app').scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }
     if (m === 'mic') {
       const ok = await getMic();
       if (!ok) {
@@ -163,11 +171,19 @@ export function ui() {
     practice = r && r !== 'demo';
   $('#playIco').innerHTML = practice ? ICOSTOP : ICOPLAY;
   $('#play').setAttribute('aria-label', practice ? 'Detener' : 'Empezar');
+  // En móvil las etiquetas son más cortas para dejar sitio al resumen de ajustes.
+  const short = COMPACT.matches;
   $('#demo').textContent = S.lesson.ear
-    ? '↻ Repetir sonido'
+    ? short
+      ? '↻ Repetir'
+      : '↻ Repetir sonido'
     : r === 'demo'
-      ? '■ Detener ejemplo'
-      : '▶ Escuchar ejemplo';
+      ? short
+        ? '■ Detener'
+        : '■ Detener ejemplo'
+      : short
+        ? '▶ Ejemplo'
+        : '▶ Escuchar ejemplo';
   $('#bpm').disabled = !!r;
   $$('[data-nav]').forEach((b) => (b.disabled = !!practice));
   $('#mMic').disabled =
@@ -511,12 +527,53 @@ export function setMode(m) {
   mode = m;
   $('#mMic').setAttribute('aria-pressed', m === 'mic');
   $('#mVirt').setAttribute('aria-pressed', m === 'virt');
+  setSummary();
 }
 export function setPace(p) {
   pace = p;
   $('#pWait').setAttribute('aria-pressed', p === 'wait');
   $('#pTempo').setAttribute('aria-pressed', p === 'tempo');
+  setSummary();
 }
+/* ---------- ajustes plegables (solo se ven en móvil) ---------- */
+/** Media query de la práctica compacta: móvil en vertical o teléfono en horizontal. */
+export const COMPACT = matchMedia(
+  '(max-width: 760px), (max-height: 520px) and (orientation: landscape) and (pointer: coarse)'
+);
+/** Teléfono en horizontal: al empezar se sube hasta la tablatura para ver también el mástil. */
+const LANDSCAPE = matchMedia(
+  '(max-height: 520px) and (orientation: landscape) and (pointer: coarse)'
+);
+COMPACT.addEventListener('change', () => ui());
+/** Resume en el botón de ajustes el modo, el ritmo y el tempo elegidos. */
+export function setSummary() {
+  const parts = [mode === 'mic' ? 'Mi guitarra' : 'Pantalla'];
+  if (S.lesson.notes.length) {
+    parts.push(pace === 'wait' || S.lesson.ear ? 'A mi ritmo' : 'Con tempo');
+    if (pace === 'tempo' && !S.lesson.ear) parts.push($('#bpm').value + ' BPM');
+  }
+  // Un ajuste por línea; el lector de pantalla los lee separados por comas.
+  $('#setSum').replaceChildren(
+    ...parts.map((p, i) => {
+      const e = document.createElement('span');
+      e.textContent = p;
+      if (i < parts.length - 1) {
+        const comma = document.createElement('span');
+        comma.className = 'sr-only';
+        comma.textContent = ', ';
+        e.append(comma);
+      }
+      return e;
+    })
+  );
+}
+export function openSettings(open) {
+  $('#app').classList.toggle('setopen', open);
+  $('#setBtn').setAttribute('aria-expanded', open);
+}
+$('#setBtn').addEventListener('click', () =>
+  openSettings(!$('#app').classList.contains('setopen'))
+);
 $('#pWait').addEventListener('click', () => setPace('wait'));
 $('#pTempo').addEventListener('click', () => setPace('tempo'));
 $('#mMic').addEventListener('click', () => {
@@ -557,7 +614,10 @@ $('#jamBtn').addEventListener('click', () => {
     if (jam) startJam(+$('#jamBpm').value, mode === 'mic', $('#jamKey').value);
   })
 );
-$('#bpm').addEventListener('input', (e) => ($('#bpmV').textContent = e.target.value + ' BPM'));
+$('#bpm').addEventListener('input', (e) => {
+  $('#bpmV').textContent = e.target.value + ' BPM';
+  setSummary();
+});
 $('#vol').addEventListener('input', (e) => {
   setVolume(+e.target.value);
   setVol();
