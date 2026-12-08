@@ -5,7 +5,7 @@ import { $, $$ } from './dom.js';
 import { G, focusFrets, setCamTarget } from './neck.js';
 import { stopJam } from './jam.js';
 import { renderNav } from './pages.js';
-import { fb, stopPractice, where } from './practice.js';
+import { fb, stopPractice, ui, where } from './practice.js';
 import { S, st } from './state.js';
 
 export function setFig(a) {
@@ -121,6 +121,9 @@ export function selectLesson(id, auto) {
   $('#yt').href = 'https://www.youtube.com/results?search_query=' + S.lesson.yt;
   $('#lAction').hidden = !S.lesson.action;
   $('#jamBtn').hidden = !S.lesson.jam;
+  $('#jamOpts').hidden = !S.lesson.jam;
+  ui();
+  if (S.lesson.jam) $('#jamKey').value = S.lesson.jam === true ? 'A' : S.lesson.jam;
   if (S.lesson.action) {
     $('#lAction').textContent = S.lesson.action.label;
     $('#lAction').href = S.lesson.action.href;
@@ -211,16 +214,18 @@ export function updateLive() {
     lastNx = nx;
     if (nx) {
       const d = $('#nxDot');
-      d.textContent = nx.shape ? nx.lab : nx.lab;
+      d.textContent = nx.ear ? '?' : nx.lab;
       d.style.background = COL[nx.s];
       $('#nxTxt').textContent = where(nx);
-      $('#nxName').textContent = nx.strum
-        ? 'Rasgueo · el micrófono cuenta el golpe'
-        : nx.chord
-          ? `Acorde ${nx.chord} · suena ${nname(nx.m)}`
-          : nx.shape
-            ? 'Power chord · suena ' + nname(nx.m)
-            : 'Suena ' + nname(nx.m);
+      $('#nxName').textContent = nx.ear
+        ? 'Escucha y búscala en la guitarra'
+        : nx.strum
+          ? 'Rasgueo · el micrófono cuenta el golpe'
+          : nx.chord
+            ? `Acorde ${nx.chord} · suena ${nname(nx.m)}`
+            : nx.shape
+              ? 'Power chord · suena ' + nname(nx.m)
+              : 'Suena ' + nname(nx.m);
       $('#nxK').textContent = S.run && S.run.mode !== 'demo' ? 'Toca ahora' : 'Primera nota';
     }
   }

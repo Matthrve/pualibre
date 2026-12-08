@@ -185,6 +185,24 @@
               <button class="sm jamb" id="jamBtn" aria-pressed="false" hidden>
                 ♫ Base para improvisar
               </button>
+              <span class="jamopts" id="jamOpts" hidden>
+                <label
+                  >Tono
+                  <select id="jamKey">
+                    <option value="A">La</option>
+                    <option value="E">Mi</option>
+                    <option value="G">Sol</option>
+                  </select></label
+                >
+                <label
+                  >Tempo
+                  <select id="jamBpm">
+                    <option value="70">Lento · 70</option>
+                    <option value="90" selected>Medio · 90</option>
+                    <option value="110">Rápido · 110</option>
+                  </select></label
+                >
+              </span>
               <button class="play ex" id="play" aria-label="Empezar">
                 <svg viewBox="0 0 24 24" id="playIco">
                   <path d="M7 4.5v15l13-7.5Z" fill="#fff" />

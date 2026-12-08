@@ -116,25 +116,29 @@ export function drawStrip(b) {
       y = sB - ((dn - 30) * g) / 2;
     const good = n.res === 'perfect' || n.res === 'ok',
       miss = n.res === 'miss';
-    c.strokeStyle = '#4a4a58';
-    for (let q = 28; q >= dn; q -= 2) {
-      const ly = sB - ((q - 30) * g) / 2;
-      ln(c, x - 9, ly, x + 9, ly);
-    }
-    for (let q = 40; q <= dn; q += 2) {
-      const ly = sB - ((q - 30) * g) / 2;
-      ln(c, x - 9, ly, x + 9, ly);
-    }
-    c.fillStyle = miss ? '#44444f' : good ? COL[n.s] : '#f2f2f6';
-    c.beginPath();
-    c.ellipse(x, y, 5, 3.8, -0.35, 0, 7);
-    c.fill();
-    c.strokeStyle = c.fillStyle;
-    c.lineWidth = 1.3;
-    ln(c, x + 4.5, y, x + 4.5, y - 22);
-    if (acc) {
-      c.font = '700 12px Inter';
-      c.fillText('#', x - 15, y + 4);
+    // En los ejercicios de oído la nota no se ve en el pentagrama hasta encontrarla.
+    const hidden = n.ear && !n.res;
+    if (!hidden) {
+      c.strokeStyle = '#4a4a58';
+      for (let q = 28; q >= dn; q -= 2) {
+        const ly = sB - ((q - 30) * g) / 2;
+        ln(c, x - 9, ly, x + 9, ly);
+      }
+      for (let q = 40; q <= dn; q += 2) {
+        const ly = sB - ((q - 30) * g) / 2;
+        ln(c, x - 9, ly, x + 9, ly);
+      }
+      c.fillStyle = miss ? '#44444f' : good ? COL[n.s] : '#f2f2f6';
+      c.beginPath();
+      c.ellipse(x, y, 5, 3.8, -0.35, 0, 7);
+      c.fill();
+      c.strokeStyle = c.fillStyle;
+      c.lineWidth = 1.3;
+      ln(c, x + 4.5, y, x + 4.5, y - 22);
+      if (acc) {
+        c.font = '700 12px Inter';
+        c.fillText('#', x - 15, y + 4);
+      }
     }
     const gem = (s2, lab) => {
       const ty = tT + (s2 - 1) * tg;
@@ -153,7 +157,7 @@ export function drawStrip(b) {
       c.fillText(lab, x, ty + 4.5);
       c.textAlign = 'left';
     };
-    gem(n.s, n.shape ? n.f : n.lab);
+    gem(n.s, hidden ? '?' : n.shape ? n.f : n.lab);
     if (n.chord && !n.shape) {
       const i = S.lesson.notes.indexOf(n),
         prev = S.lesson.notes[i - 1];

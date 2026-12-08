@@ -17,6 +17,7 @@ function toNote([b, s, f, x = {}]) {
     hold: x.hold || null,
     chord: x.chord || null,
     strum: x.strum || null,
+    ear: x.ear || null,
     oct: !!x.oct,
     res: null,
     hits: 0,
@@ -24,10 +25,11 @@ function toNote([b, s, f, x = {}]) {
 }
 
 export const LESSONS = Object.fromEntries(
-  Object.entries(RAW).map(([id, o]) => [
-    id,
-    { ...o, songs: o.songs || [], notes: (o.notes || []).map(toNote) },
-  ])
+  Object.entries(RAW).map(([id, o]) => {
+    const notes = (o.notes || []).map(toNote);
+    // ear: ejercicio de oído (las notas se esconden y suenan como pregunta).
+    return [id, { ...o, songs: o.songs || [], notes, ear: notes.some((n) => n.ear) }];
+  })
 );
 
 /** Todas las lecciones en el orden de la ruta. */

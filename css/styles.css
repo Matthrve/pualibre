@@ -1964,3 +1964,33 @@ footer .in {
   white-space: nowrap;
   border: 0;
 }
+
+.jamopts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.jamopts label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  color: #c9c9d3;
+}
+.jamopts select {
+  font: inherit;
+  color: #f2f2f6;
+  background: #1c1c24;
+  border: 1px solid #3a3a48;
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+
+/* Las figuras que piden otra alineación de texto la conservan (va al final para ganar a las reglas de arriba). */
+.figsvg [text-anchor='start'] {
+  text-anchor: start;
+}
+.figsvg [text-anchor='end'] {
+  text-anchor: end;
+}

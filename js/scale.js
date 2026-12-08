@@ -30,3 +30,14 @@ const DEGREE = { 1: 0, 4: 5, 5: 7 };
 export function bluesChordRoot(bar, rootMidi) {
   return rootMidi + DEGREE[TWELVE_BAR[((bar % 12) + 12) % 12]];
 }
+
+/**
+ * Tonalidades de la base para improvisar: tónica (clase de altura), fundamental del bajo
+ * (MIDI, suena una octava más abajo) y traste de la tónica en la sexta cuerda, donde
+ * empieza la caja 1 de la pentatónica.
+ */
+export const JAM_KEYS = Object.freeze({
+  A: Object.freeze({ pc: 9, bass: 45, box: 5, name: 'La' }),
+  E: Object.freeze({ pc: 4, bass: 40, box: 0, name: 'Mi' }),
+  G: Object.freeze({ pc: 7, bass: 43, box: 3, name: 'Sol' }),
+});

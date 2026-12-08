@@ -311,13 +311,14 @@ export function drawNeck(now, b) {
     }
   }
   if (S.jamOn) {
-    // Mapa de la escala de blues de La entre los trastes 4 y 9; la tónica, más marcada.
+    // Mapa de la escala de blues en la caja 1 de la tonalidad; la tónica, más marcada.
+    const { pc, box } = S.jamKey;
     for (let s = 1; s <= 6; s++)
-      for (let f = 4; f <= 9; f++) {
+      for (let f = Math.max(0, box - 1); f <= box + 4; f++) {
         const m = BASE[s] + f;
-        if (!inScale(m, 9)) continue;
-        const root = (m - 9) % 12 === 0,
-          blue = (m - 9) % 12 === 6;
+        if (!inScale(m, pc)) continue;
+        const root = (m - pc) % 12 === 0,
+          blue = (m - pc) % 12 === 6;
         dot(
           G.px(f),
           G.sy(s),
@@ -327,7 +328,7 @@ export function drawNeck(now, b) {
           root ? 1 : 0.85
         );
       }
-  } else if (!S.run) {
+  } else if (!S.run && !S.lesson.ear) {
     const seen = {};
     S.lesson.notes.forEach((n) => {
       [[n.s, n.f, n.shape ? n.f : n.lab]]
@@ -355,7 +356,16 @@ export function drawNeck(now, b) {
     }
     if (p.f > 0) dot(G.px(p.f), G.sy(s), 12, COL[s], p.f, 1 - (now - p.t) / 0.35);
   }
-  if (S.run && S.run.wait) {
+  if (S.lesson.ear) {
+    // Oído: no se muestra la nota, solo la zona donde buscarla.
+    const n = S.lesson.notes[S.run && S.run.wait ? S.run.idx : 0];
+    if (n) {
+      const [a, z] = n.ear.range;
+      for (let f = a; f <= z; f++) dot(G.px(f), G.sy(n.s), 8, COL[n.s], null, 0.3);
+      if (n.ear.before)
+        n.ear.before.forEach(([s2, f2]) => dot(G.px(f2), G.sy(s2), 11, COL[s2], 'R', 0.85));
+    }
+  } else if (S.run && S.run.wait) {
     for (let k = S.run.idx + 2; k >= S.run.idx; k--) {
       const n = S.lesson.notes[k];
       if (!n) continue;

@@ -2,14 +2,11 @@ import { ac, audio, bursts, getMic, hear, master, mic, noiseBuf, stringBuf } fro
 import { BASE, COL, CONFIG, FRETS, noteName as nname } from './config.js';
 import { $ } from './dom.js';
 import { G, focusFrets, setCamTarget } from './neck.js';
-import { bluesChordRoot, inScale } from './scale.js';
+import { JAM_KEYS, bluesChordRoot, inScale } from './scale.js';
 import { S } from './state.js';
 
 /* ---------- base para improvisar: blues en La con batería, bajo y acordes ---------- */
-/** Tónica de la base: La (clase 9); el bajo suena en La1 (MIDI 33). */
-const KEY = 9,
-  BASS_ROOT = 45,
-  LOOKAHEAD = 0.25;
+const LOOKAHEAD = 0.25;
 /** Patrón boogie del bajo, en semitonos sobre la fundamental, una nota por corchea. */
 const BOOGIE = [0, 0, 7, 7, 9, 9, 10, 9];
 
@@ -71,7 +68,7 @@ function kick(t, bus) {
 function schedule(k, t) {
   const bar = Math.floor(k / 8),
     e = k % 8,
-    root = bluesChordRoot(bar, BASS_ROOT),
+    root = bluesChordRoot(bar, jam.key.bass),
     bus = jam.bus;
   bass(root + BOOGIE[e], t, bus);
   if (e === 0 || e === 4) kick(t, bus);
@@ -104,7 +101,8 @@ export function currentBar() {
   return b % 12;
 }
 
-export async function startJam(bpm, useMic) {
+/** Arranca la base. key: 'A', 'E' o 'G' (ver JAM_KEYS). */
+export async function startJam(bpm, useMic, key = 'A') {
   audio();
   stopJam();
   const bus = ac.createGain();
@@ -112,6 +110,7 @@ export async function startJam(bpm, useMic) {
   bus.connect(master);
   jam = {
     bpm,
+    key: JAM_KEYS[key] || JAM_KEYS.A,
     start: ac.currentTime + 0.15,
     step: 0,
     bus,
@@ -125,11 +124,12 @@ export async function startJam(bpm, useMic) {
   };
   tickScheduler();
   S.jamOn = true;
-  if (G.W) setCamTarget(focusFrets([4, 9]));
+  S.jamKey = jam.key;
+  if (G.W) setCamTarget(focusFrets([Math.max(0, jam.key.box - 1), jam.key.box + 4]));
   ui();
   if (useMic) await getMic();
   $('#fbk').textContent = mic
-    ? 'Improvisa con la pentatónica de La menor'
+    ? `Improvisa con la pentatónica de ${jam.key.name} menor`
     : 'Sonando la base. Activa el micrófono para que cuente tus notas';
   $('#fbk').className = '';
 }
@@ -163,7 +163,7 @@ function nearBox(m) {
   for (let s = 1; s <= 6; s++) {
     const f = m - BASE[s];
     if (f < 0 || f > FRETS) continue;
-    const d = Math.abs(f - 6.5);
+    const d = Math.abs(f - (jam.key.box + 1.5));
     if (d < bd) {
       bd = d;
       best = { s, f };
@@ -193,7 +193,7 @@ export function stepJam() {
   if (jam.stable !== P.stableFramesWait || m === jam.last) return;
   jam.last = m;
   jam.total++;
-  const ok = inScale(m, KEY);
+  const ok = inScale(m, jam.key.pc);
   if (ok) jam.good++;
   const p = nearBox(m);
   if (p && G.W)

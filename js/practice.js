@@ -66,6 +66,7 @@ export async function start(m) {
     if (tunerOn) await setTuner(false, true);
     audio();
     if (!S.lesson.notes.length) return;
+    if (m === 'demo' && S.lesson.ear) return;
     if (m === 'mic') {
       const ok = await getMic();
       if (!ok) {
@@ -79,7 +80,7 @@ export async function start(m) {
       n.hits = 0;
     });
     onsets.reset();
-    if (m !== 'demo' && pace === 'wait') {
+    if (m !== 'demo' && (pace === 'wait' || S.lesson.ear)) {
       S.run = {
         mode: m,
         wait: true,
@@ -100,7 +101,11 @@ export async function start(m) {
       ui();
       $('#pLvlW').hidden = m !== 'mic';
       $('#heard').textContent = '';
-      fb(`Toca: ${where(S.lesson.notes[0])}`, '');
+      if (S.lesson.ear) {
+        S.run.gb.connect(gtr);
+        fb(`Escucha. ${where(S.lesson.notes[0])}`, '');
+        playPrompt(S.lesson.notes[0], 0.4);
+      } else fb(`Toca: ${where(S.lesson.notes[0])}`, '');
       return;
     }
     const bpm = +$('#bpm').value,
@@ -144,11 +149,13 @@ export function strumChord(n, t, bus) {
   list.forEach(([s, f], i) => pluck(s, f, t + i * 0.012, bus));
 }
 export const where = (n) =>
-  n.strum
-    ? `Rasguea ${n.chord} ${STRUM_NAME[n.strum]}`
-    : (n.chord ? n.chord + ' · ' : n.shape ? n.lab + ' · ' : '') +
-      `${SN[n.s]}, ${n.f ? 'traste ' + n.f : 'al aire'}` +
-      (n.bend ? ' con bend de un tono' : '');
+  n.ear
+    ? n.ear.hint
+    : n.strum
+      ? `Rasguea ${n.chord} ${STRUM_NAME[n.strum]}`
+      : (n.chord ? n.chord + ' · ' : n.shape ? n.lab + ' · ' : '') +
+        `${SN[n.s]}, ${n.f ? 'traste ' + n.f : 'al aire'}` +
+        (n.bend ? ' con bend de un tono' : '');
 export const matchM = (n, m) =>
   !!n.strum || m === n.m || (n.shape && n.shape.some(([s2, f2]) => BASE[s2] + f2 === m));
 export function ui() {
@@ -156,7 +163,11 @@ export function ui() {
     practice = r && r !== 'demo';
   $('#playIco').innerHTML = practice ? ICOSTOP : ICOPLAY;
   $('#play').setAttribute('aria-label', practice ? 'Detener' : 'Empezar');
-  $('#demo').textContent = r === 'demo' ? '■ Detener ejemplo' : '▶ Escuchar ejemplo';
+  $('#demo').textContent = S.lesson.ear
+    ? '↻ Repetir sonido'
+    : r === 'demo'
+      ? '■ Detener ejemplo'
+      : '▶ Escuchar ejemplo';
   $('#bpm').disabled = !!r;
   $$('[data-nav]').forEach((b) => (b.disabled = !!practice));
   $('#mMic').disabled =
@@ -219,6 +230,20 @@ export function judgeIn(m, fromMic) {
   } else if (!fromMic)
     fb(`Esa es ${nname(m)}: busca ${SN[n.s]}, ${n.f ? 'traste ' + n.f : 'al aire'}`, 'miss');
 }
+/**
+ * Ejercicios de oído: suena la pregunta (las notas de referencia, si hay, y luego la
+ * nota escondida) y el alumno la busca en la guitarra.
+ */
+export function playPrompt(n, delay = 0.4) {
+  if (!S.run || !S.run.wait || !n.ear) return;
+  const t = ac.currentTime + delay,
+    seq = [...(n.ear.before || []), [n.s, n.f]];
+  seq.forEach(([s, f], i) => pluck(s, f, t + i * 0.8, S.run.gb));
+  S.run.lastPrompt = performance.now();
+  // El micrófono no escucha mientras suena la pregunta (y un poco después), para no
+  // confundir el sonido de los altavoces con lo que toca el alumno.
+  S.run.muteUntil = performance.now() + (delay + seq.length * 0.8 + 1.4) * 1000;
+}
 export function advance() {
   const n = S.lesson.notes[S.run.idx];
   n.res = S.run.firstTry ? 'perfect' : 'ok';
@@ -236,6 +261,11 @@ export function advance() {
     return;
   }
   const nx = S.lesson.notes[S.run.idx];
+  if (n.ear) {
+    fb(`¡Era ${nname(n.m)}! Escucha la siguiente. ${where(nx)}`, 'perfect');
+    playPrompt(nx, 1.1);
+    return;
+  }
   fb(`${n.res === 'perfect' ? '¡Bien!' : '¡Eso es!'} Ahora: ${where(nx)}`, 'perfect');
 }
 export function wrong(m) {
@@ -244,6 +274,11 @@ export function wrong(m) {
     S.run.wrongs++;
     S.run.firstTry = false;
     S.run.badCounted = true;
+  }
+  if (n.ear) {
+    fb(`Eso fue ${nname(m)}. Escucha otra vez y compara`, 'miss');
+    if (performance.now() - (S.run.lastPrompt || 0) > 2500) playPrompt(n, 0.5);
+    return;
   }
   fb(`Eso fue ${nname(m)}. Busca ${nname(n.m)}: ${where(n)}`, 'miss');
 }
@@ -262,6 +297,8 @@ export function stepWait() {
     $('#pLvl').style.width = Math.min(100, mic.rms * CONFIG.meterScale) + '%';
     $('#heard').textContent = `Escuchando golpes… ${where(n)}`;
     if (onsets.feed(mic.rms, ac.currentTime)) advance();
+  } else if (S.run.mode === 'mic' && S.run.muteUntil > performance.now()) {
+    $('#heard').textContent = 'Escucha la pregunta…';
   } else if (S.run.mode === 'mic' && S.fc % 2 === 0) {
     S.heard = hear();
     $('#pLvl').style.width = Math.min(100, mic.rms * CONFIG.meterScale) + '%';
@@ -304,7 +341,12 @@ export function stepWait() {
   if (!S.run) return null;
   const cur = S.lesson.notes[Math.min(S.run.idx, S.lesson.notes.length - 1)];
   S.run.vb += (cur.b - S.run.vb) * 0.12;
-  setCamTarget(focusFrets(S.lesson.notes.slice(S.run.idx, S.run.idx + 3).map((q) => q.f)));
+  // En oído la cámara enfoca la zona de búsqueda, no la nota escondida.
+  setCamTarget(
+    focusFrets(
+      cur.ear ? cur.ear.range : S.lesson.notes.slice(S.run.idx, S.run.idx + 3).map((q) => q.f)
+    )
+  );
   return S.run.vb;
 }
 export function stepRun() {
@@ -489,6 +531,11 @@ $('#play').addEventListener('click', () => {
   } else start(mode);
 });
 $('#demo').addEventListener('click', () => {
+  if (S.lesson.ear) {
+    if (S.run && S.run.wait) playPrompt(S.lesson.notes[S.run.idx], 0.1);
+    else fb('Pulsa el botón naranja para empezar; luego puedes repetir el sonido', '');
+    return;
+  }
   if (S.run && S.run.mode === 'demo') {
     stopPractice();
     fb('Ejemplo detenido', '');
@@ -501,9 +548,15 @@ $('#jamBtn').addEventListener('click', () => {
   }
   stopPractice();
   stopNarr();
-  startJam(S.lesson.bpm ? +$('#bpm').value : 84, mode === 'mic');
+  startJam(+$('#jamBpm').value, mode === 'mic', $('#jamKey').value);
   $('#pLvlW').hidden = mode !== 'mic';
 });
+// Cambiar de tono o tempo con la base sonando la reinicia con los nuevos ajustes.
+['#jamKey', '#jamBpm'].forEach((id) =>
+  $(id).addEventListener('change', () => {
+    if (jam) startJam(+$('#jamBpm').value, mode === 'mic', $('#jamKey').value);
+  })
+);
 $('#bpm').addEventListener('input', (e) => ($('#bpmV').textContent = e.target.value + ' BPM'));
 $('#vol').addEventListener('input', (e) => {
   setVolume(+e.target.value);
